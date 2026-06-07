@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EigenLab — Nilai Eigen, Vektor Eigen & Diagonalisasi Ortogonal</title>
+  <meta name="description" content="Platform interaktif untuk memahami Nilai Eigen, Vektor Eigen, Diagonalisasi Ortogonal, dan Matriks Simetrik dalam Aljabar Linear." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- math.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    })"></script>
+
+  <script>
+    // Tailwind dark mode config
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['DM Serif Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            primary: {
+              DEFAULT: '#6366f1',
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            accent: {
+              DEFAULT: '#8b5cf6',
+              light: '#ede9fe',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --gradient-hero: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+      --gradient-card: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.08) 100%);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #4338ca; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-10px); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes pulse-ring {
+      0%   { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    @keyframes matrix-fall {
+      0%   { transform: translateY(-100%); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    .animate-fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+    .animate-float       { animation: float 4s ease-in-out infinite; }
+    .animate-spin-slow   { animation: spin-slow 20s linear infinite; }
+
+    /* ===== HERO GRADIENT TEXT ===== */
+    .gradient-text {
+      background: var(--gradient-hero);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .shimmer-text {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa, #8b5cf6, #6366f1);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+    }
+
+    /* ===== GLASS CARD ===== */
+    .glass {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    .dark .glass {
+      background: rgba(30, 27, 75, 0.6);
+      border: 1px solid rgba(99,102,241,0.2);
+    }
+
+    /* ===== HERO BG ===== */
+    .hero-bg {
+      background: radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.10) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 80%, rgba(167,139,250,0.08) 0%, transparent 50%);
+    }
+    .dark .hero-bg {
+      background: radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.20) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.15) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 80%, rgba(167,139,250,0.10) 0%, transparent 50%);
+    }
+
+    /* ===== ORBS ===== */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+    }
+
+    /* ===== SECTION TRANSITIONS ===== */
+    .section-content { display: none; }
+    .section-content.active { display: block; }
+
+    /* ===== NAV ACTIVE ===== */
+    .nav-link.active {
+      background: rgba(99,102,241,0.1);
+      color: #6366f1;
+    }
+    .dark .nav-link.active {
+      background: rgba(99,102,241,0.2);
+      color: #a5b4fc;
+    }
+
+    /* ===== SIDEBAR ITEM ===== */
+    .sidebar-item.active {
+      background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08));
+      border-left: 3px solid #6366f1;
+      color: #6366f1;
+      font-weight: 600;
+    }
+    .dark .sidebar-item.active {
+      color: #a5b4fc;
+      background: rgba(99,102,241,0.15);
+      border-left-color: #818cf8;
+    }
+
+    /* ===== FORMULA BOX ===== */
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff, #ede9fe);
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      margin: 1rem 0;
+      font-size: 1.1rem;
+      overflow-x: auto;
+    }
+    .dark .formula-box {
+      background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.10));
+      border-color: rgba(99,102,241,0.3);
+    }
+
+    /* ===== DEFINITION BOX ===== */
+    .definition-box {
+      border-left: 4px solid #6366f1;
+      background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+      border-radius: 0 12px 12px 0;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .dark .definition-box {
+      background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08));
+      border-color: #818cf8;
+    }
+
+    /* ===== EXAMPLE BOX ===== */
+    .example-box {
+      border: 1px solid #e0e7ff;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+      background: white;
+      box-shadow: 0 2px 8px rgba(99,102,241,0.06);
+    }
+    .dark .example-box {
+      background: rgba(30,27,75,0.4);
+      border-color: rgba(99,102,241,0.2);
+    }
+
+    /* ===== STEP BOX ===== */
+    .step-box {
+      display: flex;
+      gap: 1rem;
+      margin: 0.75rem 0;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ===== MATRIX INPUT ===== */
+    .matrix-input input {
+      width: 56px;
+      height: 48px;
+      text-align: center;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: white;
+      color: #1e1b4b;
+    }
+    .matrix-input input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    .dark .matrix-input input {
+      background: #1e1b4b;
+      color: #e0e7ff;
+      border-color: rgba(99,102,241,0.4);
+    }
+    .dark .matrix-input input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.25);
+    }
+
+    /* ===== RESULT AREA ===== */
+    .result-area {
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 1.25rem;
+      min-height: 80px;
+      background: linear-gradient(135deg, #fafbff, #f5f3ff);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      line-height: 1.8;
+    }
+    .dark .result-area {
+      background: rgba(30,27,75,0.5);
+      border-color: rgba(99,102,241,0.3);
+      color: #e0e7ff;
+    }
+
+    /* ===== STEP RESULT ===== */
+    .step-result {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #22c55e;
+      border-radius: 0 8px 8px 0;
+      padding: 0.75rem 1rem;
+      margin: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+    .dark .step-result {
+      background: rgba(34,197,94,0.08);
+      border-color: rgba(34,197,94,0.2);
+    }
+
+    /* ===== CANVAS CONTAINER ===== */
+    .canvas-container {
+      border: 1px solid #e0e7ff;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8faff;
+    }
+    .dark .canvas-container {
+      border-color: rgba(99,102,241,0.2);
+      background: #0f0c2e;
+    }
+
+    /* ===== HERO MATRIX ANIMATION ===== */
+    .matrix-digit {
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: rgba(99,102,241,0.4);
+      animation: matrix-fall linear infinite;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* ===== TOGGLE SWITCH ===== */
+    .toggle-switch {
+      width: 48px;
+      height: 26px;
+      border-radius: 999px;
+      background: #c7d2fe;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .toggle-switch.on { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      top: 3px;
+      left: 3px;
+      transition: left 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+    .toggle-switch.on::after { left: 25px; }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    }
+
+    /* ===== HOVER CARD LIFT ===== */
+    .card-hover {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(99,102,241,0.15);
+    }
+
+    /* ===== GLOW BUTTON ===== */
+    .btn-glow {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .btn-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99,102,241,0.4);
+    }
+    .btn-glow:active { transform: translateY(0); }
+
+    /* ===== OUTLINE BUTTON ===== */
+    .btn-outline {
+      background: transparent;
+      color: #6366f1;
+      border: 1.5px solid #6366f1;
+      border-radius: 10px;
+      padding: 0.65rem 1.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .btn-outline:hover {
+      background: rgba(99,102,241,0.08);
+    }
+    .dark .btn-outline {
+      color: #a5b4fc;
+      border-color: #818cf8;
+    }
+
+    /* ===== PROPERTY TABLE ===== */
+    table.prop-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table.prop-table th {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-weight: 600;
+    }
+    table.prop-table td {
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid #e0e7ff;
+      vertical-align: top;
+    }
+    .dark table.prop-table td { border-color: rgba(99,102,241,0.15); }
+    table.prop-table tr:nth-child(even) td { background: rgba(99,102,241,0.04); }
+    .dark table.prop-table tr:nth-child(even) td { background: rgba(99,102,241,0.08); }
+
+    /* ===== CALLOUT ===== */
+    .callout-info {
+      background: #eef2ff;
+      border-left: 4px solid #6366f1;
+      border-radius: 0 8px 8px 0;
+      padding: 0.9rem 1.1rem;
+      margin: 0.75rem 0;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 8px 8px 0;
+      padding: 0.9rem 1.1rem;
+      margin: 0.75rem 0;
+    }
+    .callout-success {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+      border-radius: 0 8px 8px 0;
+      padding: 0.9rem 1.1rem;
+      margin: 0.75rem 0;
+    }
+    .dark .callout-info   { background: rgba(99,102,241,0.1); }
+    .dark .callout-warn   { background: rgba(245,158,11,0.08); }
+    .dark .callout-success{ background: rgba(34,197,94,0.08); }
+
+    /* Spinner */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(99,102,241,0.2);
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin-slow 0.8s linear infinite;
+      display: inline-block;
+    }
+
+    /* Make sections visible */
+    #home, #materi, #kalkulator, #visualisasi, #tentang {
+      display: none;
+    }
+    #home.active, #materi.active, #kalkulator.active, #visualisasi.active, #tentang.active {
+      display: block;
+    }
+
+    /* Katex display */
+    .katex-display { margin: 0.5rem 0; overflow-x: auto; }
+    .katex { font-size: 1.05em; }
+
+    /* Mobile nav */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+    }
+    .mobile-menu.open { display: flex; align-items: flex-end; }
+    .mobile-menu-inner {
+      width: 100%;
+      background: white;
+      border-radius: 20px 20px 0 0;
+      padding: 1.5rem;
+    }
+    .dark .mobile-menu-inner { background: #0f0c2e; }
+  </style>
+</head>
+
+<body class="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav id="navbar" class="sticky top-0 z-50 glass border-b border-gray-200 dark:border-indigo-900/40 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" onclick="showSection('home')" class="flex items-center gap-2.5 cursor-pointer">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+             style="background: linear-gradient(135deg, #6366f1, #8b5cf6)">λ</div>
+        <span class="font-serif text-xl font-bold text-gray-900 dark:text-white">
+          Eigen<span class="gradient-text">Lab</span>
+        </span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-1">
+        <button onclick="showSection('home')" id="nav-home"
+          class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all duration-150">
+          🏠 Beranda
+        </button>
+        <button onclick="showSection('materi')" id="nav-materi"
+          class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all duration-150">
+          📚 Materi
+        </button>
+        <button onclick="showSection('kalkulator')" id="nav-kalkulator"
+          class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all duration-150">
+          🧮 Kalkulator
+        </button>
+        <button onclick="showSection('visualisasi')" id="nav-visualisasi"
+          class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all duration-150">
+          📊 Visualisasi
+        </button>
+        <button onclick="showSection('tentang')" id="nav-tentang"
+          class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all duration-150">
+          👥 Tentang
+        </button>
+      </div>
+
+      <!-- Right side controls -->
+      <div class="flex items-center gap-3">
+        <!-- Dark mode toggle -->
+        <button id="darkModeBtn" onclick="toggleDarkMode()"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-indigo-800 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+          <span id="darkModeIcon">🌙</span>
+          <span id="darkModeLabel" class="hidden sm:inline">Mode Gelap</span>
+        </button>
+        <!-- Mobile menu button -->
+        <button class="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-indigo-950" onclick="toggleMobileMenu()">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="mobile-menu" onclick="closeMobileMenu(event)">
+    <div class="mobile-menu-inner">
+      <div class="flex flex-col gap-2">
+        <button onclick="showSection('home'); closeMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-indigo-950 text-left">
+          🏠 <span class="font-medium">Beranda</span>
+        </button>
+        <button onclick="showSection('materi'); closeMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-indigo-950 text-left">
+          📚 <span class="font-medium">Materi</span>
+        </button>
+        <button onclick="showSection('kalkulator'); closeMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-indigo-950 text-left">
+          🧮 <span class="font-medium">Kalkulator</span>
+        </button>
+        <button onclick="showSection('visualisasi'); closeMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-indigo-950 text-left">
+          📊 <span class="font-medium">Visualisasi</span>
+        </button>
+        <button onclick="showSection('tentang'); closeMobileMenu()" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-indigo-950 text-left">
+          👥 <span class="font-medium">Tentang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HOME SECTION ===== -->
+  <section id="home" class="active">
+    <!-- Hero -->
+    <div class="relative overflow-hidden hero-bg min-h-[calc(100vh-4rem)] flex items-center">
+      <!-- Background orbs -->
+      <div class="orb w-96 h-96 bg-indigo-300/20 dark:bg-indigo-500/15 top-10 -left-20"></div>
+      <div class="orb w-80 h-80 bg-purple-300/20 dark:bg-purple-500/15 bottom-20 right-10"></div>
+      <div class="orb w-64 h-64 bg-violet-300/15 dark:bg-violet-500/10 top-1/2 right-1/3"></div>
+
+      <!-- Matrix rain (decorative) -->
+      <div id="matrixRain" class="absolute inset-0 overflow-hidden pointer-events-none opacity-30 dark:opacity-50"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-16 items-center w-full">
+        <!-- Left: Text -->
+        <div class="animate-fade-in-up">
+          <!-- Badge -->
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-6
+                      bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            Aljabar Linear Dasar — Semester 6
+          </div>
+
+          <!-- Title -->
+          <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl leading-tight mb-6">
+            <span class="text-gray-900 dark:text-white">Nilai Eigen &</span><br>
+            <span class="shimmer-text">Vektor Eigen</span>
+          </h1>
+
+          <!-- Subtitle -->
+          <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed mb-4 max-w-xl">
+            Platform interaktif untuk memahami konsep <strong class="text-gray-800 dark:text-gray-200">Nilai Eigen</strong>, 
+            <strong class="text-gray-800 dark:text-gray-200">Vektor Eigen</strong>, 
+            <strong class="text-gray-800 dark:text-gray-200">Diagonalisasi Ortogonal</strong>, dan 
+            <strong class="text-gray-800 dark:text-gray-200">Matriks Simetrik</strong> dilengkapi kalkulator langkah demi langkah.
+          </p>
+
+          <!-- Key formula preview -->
+          <div class="formula-box mb-8 text-left">
+            <div class="text-xs text-indigo-500 dark:text-indigo-400 font-bold uppercase tracking-wider mb-2">Persamaan Karakteristik</div>
+            <div id="hero-formula">$$\det(A - \lambda I) = 0$$</div>
+          </div>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <button onclick="showSection('materi')" class="btn-glow flex items-center gap-2">
+              📖 Mulai Belajar
+            </button>
+            <button onclick="showSection('kalkulator')" class="btn-outline flex items-center gap-2">
+              🧮 Coba Kalkulator
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div class="flex gap-8 mt-10 pt-8 border-t border-gray-200 dark:border-indigo-900/40">
+            <div>
+              <div class="font-serif text-3xl gradient-text">3</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Topik Utama</div>
+            </div>
+            <div>
+              <div class="font-serif text-3xl gradient-text">6+</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Sub-Materi</div>
+            </div>
+            <div>
+              <div class="font-serif text-3xl gradient-text">∞</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Kalkulasi</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Matrix Visual -->
+        <div class="animate-float hidden lg:block">
+          <div class="glass rounded-2xl p-6 shadow-2xl shadow-indigo-200/30 dark:shadow-indigo-900/40">
+            <!-- Mini matrix display -->
+            <div class="text-xs text-indigo-500 dark:text-indigo-400 font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span>
+              Contoh: Matriks 2×2
+            </div>
+
+            <!-- Matrix A -->
+            <div class="flex items-center gap-4 mb-4 flex-wrap">
+              <div class="text-sm text-gray-600 dark:text-gray-400 font-mono">A =</div>
+              <div class="font-mono text-sm border border-indigo-200 dark:border-indigo-700 rounded-lg p-3 bg-white dark:bg-indigo-950/50">
+                <div class="grid grid-cols-2 gap-3">
+                  <span class="text-indigo-700 dark:text-indigo-300">4</span><span class="text-indigo-700 dark:text-indigo-300">1</span>
+                  <span class="text-indigo-700 dark:text-indigo-300">2</span><span class="text-indigo-700 dark:text-indigo-300">3</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Results -->
+            <div class="space-y-2.5 text-sm">
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/40">
+                <span class="text-base">🔑</span>
+                <div>
+                  <div class="font-bold text-indigo-700 dark:text-indigo-300 text-xs mb-0.5">Nilai Eigen</div>
+                  <div class="font-mono text-gray-700 dark:text-gray-300">λ₁ = 5,  λ₂ = 2</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-purple-50 dark:bg-purple-950/30">
+                <span class="text-base">➡️</span>
+                <div>
+                  <div class="font-bold text-purple-700 dark:text-purple-300 text-xs mb-0.5">Vektor Eigen λ₁=5</div>
+                  <div class="font-mono text-gray-700 dark:text-gray-300">[1, 1]ᵀ</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-purple-50 dark:bg-purple-950/30">
+                <span class="text-base">➡️</span>
+                <div>
+                  <div class="font-bold text-purple-700 dark:text-purple-300 text-xs mb-0.5">Vektor Eigen λ₂=2</div>
+                  <div class="font-mono text-gray-700 dark:text-gray-300">[-1, 2]ᵀ</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-green-50 dark:bg-green-950/20">
+                <span class="text-base">✅</span>
+                <div>
+                  <div class="font-bold text-green-700 dark:text-green-400 text-xs mb-0.5">Dapat Didiagonalisasi</div>
+                  <div class="font-mono text-gray-700 dark:text-gray-300">D = PᵀAP</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Topic Cards Section -->
+    <div class="py-20 bg-gray-50 dark:bg-gray-900/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <div class="badge bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-4">
+            📚 Kurikulum
+          </div>
+          <h2 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Topik yang Dipelajari</h2>
+          <p class="text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+            Tiga topik utama dalam mata kuliah ini, dari konsep dasar hingga aplikasi lanjutan.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Card 1 -->
+          <div class="card-hover rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-indigo-900/40 p-6 cursor-pointer shadow-sm"
+               onclick="showSection('materi'); showMateri('eigen-nilai')">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
+                 style="background: linear-gradient(135deg, #eef2ff, #e0e7ff)">🔑</div>
+            <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-2">Topik 01</div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Nilai Eigen & Vektor Eigen</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-4">
+              Definisi, persamaan karakteristik, polinomial karakteristik, dan cara menghitung nilai eigen dari matriks.
+            </p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="badge bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">Definisi</span>
+              <span class="badge bg-green-100 dark:bg-green-950 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-900">Fundamental</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="card-hover rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-indigo-900/40 p-6 cursor-pointer shadow-sm"
+               onclick="showSection('materi'); showMateri('diagonalisasi')">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
+                 style="background: linear-gradient(135deg, #fdf4ff, #fae8ff)">🔷</div>
+            <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-2">Topik 02</div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Diagonalisasi Ortogonal</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-4">
+              Proses diagonalisasi matriks menggunakan matriks ortogonal, teorema spektral, dan Gram-Schmidt.
+            </p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="badge bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-900">Ortogonal</span>
+              <span class="badge bg-yellow-100 dark:bg-yellow-950 text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-900">Menengah</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="card-hover rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-indigo-900/40 p-6 cursor-pointer shadow-sm"
+               onclick="showSection('materi'); showMateri('simetrik')">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
+                 style="background: linear-gradient(135deg, #f0fdf4, #dcfce7)">🔲</div>
+            <div class="text-xs font-bold text-green-600 uppercase tracking-wider mb-2">Topik 03</div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Matriks Simetrik</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-4">
+              Sifat-sifat matriks simetrik, teorema spektral, dan hubungannya dengan diagonalisasi ortogonal.
+            </p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="badge bg-green-100 dark:bg-green-950 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-900">Simetrik</span>
+              <span class="badge bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900">Lanjutan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Tools -->
+    <div class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <h2 class="font-serif text-3xl text-gray-900 dark:text-white mb-2">Alat Bantu Interaktif</h2>
+        <p class="text-gray-500 dark:text-gray-400">Hitung langsung di browser, tanpa instalasi.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="card-hover p-5 rounded-2xl border border-gray-200 dark:border-indigo-900/30 bg-white dark:bg-gray-900 cursor-pointer"
+             onclick="showSection('kalkulator'); showKalkulator('eigenvalues')">
+          <div class="text-2xl mb-3">🔍</div>
+          <div class="font-bold mb-1">Kalkulator Nilai Eigen</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400">Hitung eigenvalue & eigenvector dengan langkah detail</div>
+        </div>
+        <div class="card-hover p-5 rounded-2xl border border-gray-200 dark:border-indigo-900/30 bg-white dark:bg-gray-900 cursor-pointer"
+             onclick="showSection('kalkulator'); showKalkulator('diagonal')">
+          <div class="text-2xl mb-3">⬛</div>
+          <div class="font-bold mb-1">Kalkulator Diagonalisasi</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400">Temukan matriks P dan D dari dekomposisi eigen</div>
+        </div>
+        <div class="card-hover p-5 rounded-2xl border border-gray-200 dark:border-indigo-900/30 bg-white dark:bg-gray-900 cursor-pointer"
+             onclick="showSection('visualisasi')">
+          <div class="text-2xl mb-3">📈</div>
+          <div class="font-bold mb-1">Visualisasi Transformasi</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400">Lihat efek transformasi linear terhadap vektor</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MATERI SECTION ===== -->
+  <section id="materi">
+    <div class="flex min-h-[calc(100vh-4rem)]">
+      <!-- Sidebar -->
+      <aside class="hidden lg:block w-64 border-r border-gray-200 dark:border-indigo-900/40 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-4 bg-white dark:bg-gray-950">
+        <div class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 px-2">Daftar Materi</div>
+
+        <div class="space-y-0.5">
+          <!-- Group 1: Nilai Eigen -->
+          <div class="px-2 py-1.5 text-xs font-bold text-indigo-500 uppercase tracking-wider mt-2">I. Nilai & Vektor Eigen</div>
+          <button onclick="showMateri('eigen-nilai')" id="sb-eigen-nilai"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span>
+            Definisi & Konsep Dasar
+          </button>
+          <button onclick="showMateri('persamaan-karakteristik')" id="sb-persamaan-karakteristik"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span>
+            Persamaan Karakteristik
+          </button>
+          <button onclick="showMateri('ruang-eigen')" id="sb-ruang-eigen"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span>
+            Ruang Eigen (Eigenspace)
+          </button>
+
+          <!-- Group 2: Diagonalisasi -->
+          <div class="px-2 py-1.5 text-xs font-bold text-purple-500 uppercase tracking-wider mt-3">II. Diagonalisasi</div>
+          <button onclick="showMateri('diagonalisasi')" id="sb-diagonalisasi"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span>
+            Konsep Diagonalisasi
+          </button>
+          <button onclick="showMateri('gram-schmidt')" id="sb-gram-schmidt"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span>
+            Proses Gram-Schmidt
+          </button>
+          <button onclick="showMateri('diag-ortogonal')" id="sb-diag-ortogonal"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span>
+            Diagonalisasi Ortogonal
+          </button>
+
+          <!-- Group 3: Simetrik -->
+          <div class="px-2 py-1.5 text-xs font-bold text-green-600 uppercase tracking-wider mt-3">III. Matriks Simetrik</div>
+          <button onclick="showMateri('simetrik')" id="sb-simetrik"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0"></span>
+            Definisi & Sifat
+          </button>
+          <button onclick="showMateri('teorema-spektral')" id="sb-teorema-spektral"
+            class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-indigo-950 transition-all">
+            <span class="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0"></span>
+            Teorema Spektral
+          </button>
+        </div>
+      </aside>
+
+      <!-- Content -->
+      <main class="flex-1 p-6 lg:p-10 max-w-3xl mx-auto w-full">
+
+        <!-- ---- Materi: Eigen Nilai ---- -->
+        <div id="materi-eigen-nilai" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-2">Topik I · Sub-topik 1</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Nilai Eigen & Vektor Eigen</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Konsep fundamental dalam aljabar linear yang mendeskripsikan bagaimana transformasi linear memengaruhi vektor-vektor tertentu.
+            </p>
+          </div>
+
+          <div class="space-y-6">
+            <!-- Definisi -->
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Definisi
+              </h2>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-1">📌 Definisi Formal</p>
+                <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+                  Misalkan $A$ adalah matriks berukuran $n \times n$. Skalar $\lambda$ disebut 
+                  <strong>nilai eigen (eigenvalue)</strong> dari $A$ jika terdapat vektor tak-nol $\mathbf{x}$ sedemikian sehingga:
+                </p>
+                <div class="formula-box mt-3">$$A\mathbf{x} = \lambda\mathbf{x}$$</div>
+                <p class="text-gray-700 dark:text-gray-300 text-sm mt-2">
+                  Vektor tak-nol $\mathbf{x}$ disebut <strong>vektor eigen (eigenvector)</strong> yang bersesuaian dengan $\lambda$.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interpretasi Geometri -->
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Interpretasi Geometri
+              </h2>
+              <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+                Secara geometri, vektor eigen $\mathbf{x}$ adalah vektor yang <em>tidak berubah arah</em> ketika ditransformasi oleh matriks $A$ — hanya panjangnya yang berubah (dikalikan dengan $\lambda$).
+              </p>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div class="callout-info rounded-lg p-4">
+                  <div class="font-bold text-indigo-700 dark:text-indigo-400 text-sm mb-1">Kasus $\lambda > 0$</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Vektor dipersarkan atau diperkecil tanpa perubahan arah</div>
+                </div>
+                <div class="callout-warn rounded-lg p-4">
+                  <div class="font-bold text-yellow-700 dark:text-yellow-400 text-sm mb-1">Kasus $\lambda < 0$</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Vektor dibalik arahnya (dipantulkan)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sifat Penting -->
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Sifat-Sifat Penting
+              </h2>
+              <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-indigo-900/40">
+                <table class="prop-table rounded-xl overflow-hidden">
+                  <thead>
+                    <tr>
+                      <th class="rounded-tl-xl">Sifat</th>
+                      <th>Pernyataan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="text-gray-700 dark:text-gray-300">Jejak (Trace)</td>
+                      <td class="text-gray-700 dark:text-gray-300">$\text{tr}(A) = \sum_{i=1}^n \lambda_i$</td>
+                    </tr>
+                    <tr>
+                      <td class="text-gray-700 dark:text-gray-300">Determinan</td>
+                      <td class="text-gray-700 dark:text-gray-300">$\det(A) = \prod_{i=1}^n \lambda_i$</td>
+                    </tr>
+                    <tr>
+                      <td class="text-gray-700 dark:text-gray-300">Invertibilitas</td>
+                      <td class="text-gray-700 dark:text-gray-300">$A$ invertibel $\Leftrightarrow$ tidak ada $\lambda = 0$</td>
+                    </tr>
+                    <tr>
+                      <td class="text-gray-700 dark:text-gray-300">Matriks $A^k$</td>
+                      <td class="text-gray-700 dark:text-gray-300">Nilai eigen dari $A^k$ adalah $\lambda^k$</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Contoh -->
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Contoh Lengkap
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-3">✏️ Contoh 1</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  Diberikan matriks $A = \begin{pmatrix} 3 & 1 \\ 0 & 2 \end{pmatrix}$. Verifikasikan bahwa $\lambda = 3$ adalah nilai eigen dengan vektor eigen $\mathbf{x} = \begin{pmatrix}1\\0\end{pmatrix}$.
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Hitung $A\mathbf{x}$:</strong><br>
+                    $$A\mathbf{x} = \begin{pmatrix} 3 & 1 \\ 0 & 2 \end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}3\\0\end{pmatrix}$$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Hitung $\lambda\mathbf{x}$:</strong><br>
+                    $$\lambda\mathbf{x} = 3 \cdot \begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}3\\0\end{pmatrix}$$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ Karena $A\mathbf{x} = \lambda\mathbf{x} = \begin{pmatrix}3\\0\end{pmatrix}$, maka $\lambda = 3$ adalah nilai eigen dan $\begin{pmatrix}1\\0\end{pmatrix}$ adalah vektor eigennya. ✓
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation -->
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <div></div>
+            <button onclick="showMateri('persamaan-karakteristik')" class="btn-glow flex items-center gap-2">
+              Persamaan Karakteristik →
+            </button>
+          </div>
+        </div>
+
+        <!-- ---- Materi: Persamaan Karakteristik ---- -->
+        <div id="materi-persamaan-karakteristik" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-2">Topik I · Sub-topik 2</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Persamaan Karakteristik</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Metode sistematis untuk menemukan semua nilai eigen dari sebuah matriks.
+            </p>
+          </div>
+
+          <div class="space-y-6">
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Penurunan Persamaan
+              </h2>
+              <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+                Dari persamaan $A\mathbf{x} = \lambda\mathbf{x}$, kita dapat menulis ulang:
+              </p>
+              <div class="space-y-2">
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $A\mathbf{x} = \lambda\mathbf{x}$ $\Rightarrow$ $A\mathbf{x} - \lambda\mathbf{x} = \mathbf{0}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $(A - \lambda I)\mathbf{x} = \mathbf{0}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Agar ada solusi tak-nol $\mathbf{x} \neq \mathbf{0}$, maka:
+                  </div>
+                </div>
+              </div>
+              <div class="formula-box">
+                $$\det(A - \lambda I) = 0$$
+              </div>
+              <div class="callout-success mt-3">
+                <p class="text-sm text-gray-700 dark:text-gray-300">
+                  <strong class="text-green-700 dark:text-green-400">✅ Persamaan Karakteristik:</strong> $\det(A - \lambda I) = 0$ — akar-akarnya adalah nilai eigen dari $A$.
+                </p>
+              </div>
+            </div>
+
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Polinomial Karakteristik
+              </h2>
+              <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+                Ekspresi $p(\lambda) = \det(A - \lambda I)$ disebut <strong>polinomial karakteristik</strong>. Untuk matriks $n\times n$, ini adalah polinomial berderajat $n$ dalam $\lambda$.
+              </p>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">Untuk matriks 2×2:</p>
+                <p class="text-sm text-gray-700 dark:text-gray-300">Jika $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, maka:</p>
+                <div class="formula-box mt-2">
+                  $$p(\lambda) = \lambda^2 - (a+d)\lambda + (ad-bc) = \lambda^2 - \text{tr}(A)\lambda + \det(A)$$
+                </div>
+              </div>
+            </div>
+
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Contoh Lengkap: Matriks 2×2
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-3">✏️ Contoh 2</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  Cari nilai eigen dari $A = \begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix}$
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Bentuk $A - \lambda I$:</strong>
+                    $$A - \lambda I = \begin{pmatrix} 4-\lambda & 2 \\ 1 & 3-\lambda \end{pmatrix}$$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Hitung determinan:</strong>
+                    $$\det(A-\lambda I) = (4-\lambda)(3-\lambda) - (2)(1)$$
+                    $$= \lambda^2 - 7\lambda + 12 - 2 = \lambda^2 - 7\lambda + 10$$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Selesaikan $p(\lambda) = 0$:</strong>
+                    $$\lambda^2 - 7\lambda + 10 = 0$$
+                    $$(\lambda - 5)(\lambda - 2) = 0$$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ Nilai eigen: $\lambda_1 = 5$ dan $\lambda_2 = 2$
+                </div>
+              </div>
+            </div>
+
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Contoh: Matriks 3×3
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-3">✏️ Contoh 3</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  Cari nilai eigen dari $A = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 3 & 1 \\ 0 & 1 & 3 \end{pmatrix}$
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Polinomial karakteristik:</strong>
+                    $$\det(A - \lambda I) = (2-\lambda)\det\begin{pmatrix}3-\lambda & 1 \\ 1 & 3-\lambda\end{pmatrix}$$
+                    $$= (2-\lambda)[(3-\lambda)^2 - 1] = (2-\lambda)(\lambda^2 - 6\lambda + 8)$$
+                    $$= (2-\lambda)(\lambda-2)(\lambda-4) = -(\lambda-2)^2(\lambda-4)$$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ Nilai eigen: $\lambda_1 = 2$ (multiplisitas 2), $\lambda_2 = 4$ (multiplisitas 1)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <button onclick="showMateri('eigen-nilai')" class="btn-outline flex items-center gap-2">← Definisi</button>
+            <button onclick="showMateri('ruang-eigen')" class="btn-glow flex items-center gap-2">Ruang Eigen →</button>
+          </div>
+        </div>
+
+        <!-- ---- Materi: Ruang Eigen ---- -->
+        <div id="materi-ruang-eigen" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-2">Topik I · Sub-topik 3</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Ruang Eigen (Eigenspace)</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Himpunan semua vektor eigen yang bersesuaian dengan suatu nilai eigen, beserta vektor nol.
+            </p>
+          </div>
+          <div class="space-y-6">
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Definisi Ruang Eigen
+              </h2>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">📌 Ruang Eigen</p>
+                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                  Untuk nilai eigen $\lambda$ dari matriks $A$, <strong>ruang eigen</strong> $E_\lambda$ didefinisikan sebagai:
+                </p>
+                <div class="formula-box mt-2">
+                  $$E_\lambda = \text{Nul}(A - \lambda I) = \{\mathbf{x} \in \mathbb{R}^n \mid (A - \lambda I)\mathbf{x} = \mathbf{0}\}$$
+                </div>
+                <p class="text-gray-700 dark:text-gray-300 text-sm mt-2">
+                  $E_\lambda$ adalah subruang dari $\mathbb{R}^n$ yang terdiri dari semua vektor eigen yang bersesuaian dengan $\lambda$, ditambah vektor nol.
+                </p>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Cara Menghitung Ruang Eigen
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-3">✏️ Contoh: Cari Ruang Eigen</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  Untuk $A = \begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix}$ dengan $\lambda_1 = 5$:
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Bentuk $(A - 5I)$:</strong>
+                    $$A - 5I = \begin{pmatrix} -1 & 2 \\ 1 & -2 \end{pmatrix}$$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Selesaikan $(A-5I)\mathbf{x} = \mathbf{0}$:</strong>
+                    $$\begin{pmatrix} -1 & 2 \\ 1 & -2 \end{pmatrix} \xrightarrow{RREF} \begin{pmatrix} 1 & -2 \\ 0 & 0 \end{pmatrix}$$
+                    Sehingga $x_1 = 2x_2$, pilih $x_2 = 1$: $\mathbf{x} = \begin{pmatrix}2\\1\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ $E_5 = \text{span}\left\{\begin{pmatrix}2\\1\end{pmatrix}\right\}$ — Dimensi 1 (eigenspace 1D)
+                </div>
+                <div class="step-box mt-3">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Untuk $\lambda_2 = 2$:</strong>
+                    $$A - 2I = \begin{pmatrix} 2 & 2 \\ 1 & 1 \end{pmatrix} \xrightarrow{RREF} \begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$$
+                    Sehingga $x_1 = -x_2$, pilih $x_2 = 1$: $\mathbf{x} = \begin{pmatrix}-1\\1\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ $E_2 = \text{span}\left\{\begin{pmatrix}-1\\1\end{pmatrix}\right\}$
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-indigo-500"></span>
+                Multiplisitas Aljabar vs Geometri
+              </h2>
+              <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-indigo-900/40">
+                <table class="prop-table">
+                  <thead><tr><th>Jenis Multiplisitas</th><th>Definisi</th><th>Notasi</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="text-gray-700 dark:text-gray-300">Multiplisitas Aljabar</td>
+                      <td class="text-gray-700 dark:text-gray-300">Pangkat $\lambda$ sebagai akar dari $p(\lambda)$</td>
+                      <td class="text-gray-700 dark:text-gray-300 font-mono">$m_a(\lambda)$</td>
+                    </tr>
+                    <tr>
+                      <td class="text-gray-700 dark:text-gray-300">Multiplisitas Geometri</td>
+                      <td class="text-gray-700 dark:text-gray-300">$\dim(E_\lambda) = n - \text{rank}(A-\lambda I)$</td>
+                      <td class="text-gray-700 dark:text-gray-300 font-mono">$m_g(\lambda)$</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout-info mt-3">
+                <p class="text-sm text-gray-700 dark:text-gray-300">
+                  <strong>⚠️ Penting:</strong> Selalu berlaku $1 \leq m_g(\lambda) \leq m_a(\lambda)$. Matriks dapat didiagonalisasi jika dan hanya jika $m_g(\lambda) = m_a(\lambda)$ untuk semua $\lambda$.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <button onclick="showMateri('persamaan-karakteristik')" class="btn-outline flex items-center gap-2">← Persamaan Karakteristik</button>
+            <button onclick="showMateri('diagonalisasi')" class="btn-glow flex items-center gap-2">Diagonalisasi →</button>
+          </div>
+        </div>
+
+        <!-- ---- Materi: Diagonalisasi ---- -->
+        <div id="materi-diagonalisasi" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-2">Topik II · Sub-topik 1</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Konsep Diagonalisasi</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Proses mengubah matriks menjadi matriks diagonal yang ekuivalen secara aljabar.
+            </p>
+          </div>
+          <div class="space-y-6">
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Definisi Diagonalisasi
+              </h2>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">📌 Matriks yang Dapat Didiagonalisasi</p>
+                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                  Matriks $A$ berukuran $n \times n$ dikatakan <strong>dapat didiagonalisasi</strong> jika ada matriks invertibel $P$ dan matriks diagonal $D$ sedemikian sehingga:
+                </p>
+                <div class="formula-box mt-2">$$A = PDP^{-1}$$</div>
+                <p class="text-gray-700 dark:text-gray-300 text-sm mt-2">
+                  Kolom-kolom $P$ adalah vektor eigen dari $A$, dan entri diagonal $D$ adalah nilai eigen yang bersesuaian.
+                </p>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Langkah Diagonalisasi
+              </h2>
+              <div class="space-y-3">
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Cari nilai eigen</strong> dari $A$ dengan menyelesaikan $\det(A-\lambda I) = 0$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Cari vektor eigen</strong> untuk setiap nilai eigen dengan menyelesaikan $(A-\lambda I)\mathbf{x} = \mathbf{0}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Periksa kelayakan</strong>: Pastikan terdapat $n$ vektor eigen yang linearly independent
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">4</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Bentuk matriks $P$</strong> dengan vektor eigen sebagai kolomnya, dan matriks $D$ diagonal dengan nilai eigen pada diagonal
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Contoh Lengkap
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-3">✏️ Contoh: Diagonalisasi $A = \begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix}$</div>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Nilai eigen: $\lambda_1 = 5,\ \lambda_2 = 2$ (dari contoh sebelumnya)
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Vektor eigen: $\mathbf{v}_1 = \begin{pmatrix}2\\1\end{pmatrix}$ untuk $\lambda_1=5$, dan $\mathbf{v}_2 = \begin{pmatrix}-1\\1\end{pmatrix}$ untuk $\lambda_2=2$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Bentuk $P$ dan $D$:</strong>
+                    $$P = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}, \quad D = \begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}$$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">4</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>Verifikasi $A = PDP^{-1}$:</strong>
+                    $$P^{-1} = \frac{1}{3}\begin{pmatrix} 1 & 1 \\ -1 & 2 \end{pmatrix}$$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ $A = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}\frac{1}{3}\begin{pmatrix} 1 & 1 \\ -1 & 2 \end{pmatrix} = A$ ✓
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Kegunaan Diagonalisasi
+              </h2>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div class="p-4 rounded-xl border border-purple-200 dark:border-purple-900 bg-purple-50 dark:bg-purple-950/20">
+                  <div class="font-bold text-purple-700 dark:text-purple-400 text-sm mb-1">🚀 Komputasi $A^k$</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">$A^k = PD^kP^{-1}$, lebih mudah karena $D^k$ hanya memangkatkan diagonal</div>
+                </div>
+                <div class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/20">
+                  <div class="font-bold text-indigo-700 dark:text-indigo-400 text-sm mb-1">📐 Sistem Dinamik</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">Memodelkan evolusi sistem linear dalam waktu</div>
+                </div>
+                <div class="p-4 rounded-xl border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/20">
+                  <div class="font-bold text-green-700 dark:text-green-400 text-sm mb-1">🔮 Analisis PCA</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">Principal Component Analysis dalam machine learning</div>
+                </div>
+                <div class="p-4 rounded-xl border border-yellow-200 dark:border-yellow-900 bg-yellow-50 dark:bg-yellow-950/20">
+                  <div class="font-bold text-yellow-700 dark:text-yellow-400 text-sm mb-1">🌊 Persamaan Diferensial</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">Solusi sistem persamaan diferensial linier</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <button onclick="showMateri('ruang-eigen')" class="btn-outline flex items-center gap-2">← Ruang Eigen</button>
+            <button onclick="showMateri('gram-schmidt')" class="btn-glow flex items-center gap-2">Gram-Schmidt →</button>
+          </div>
+        </div>
+
+        <!-- ---- Materi: Gram-Schmidt ---- -->
+        <div id="materi-gram-schmidt" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-2">Topik II · Sub-topik 2</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Proses Gram-Schmidt</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Algoritma untuk mengubah sembarang basis menjadi basis ortonormal.
+            </p>
+          </div>
+          <div class="space-y-6">
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Motivasi
+              </h2>
+              <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+                Untuk diagonalisasi ortogonal, kita memerlukan vektor eigen yang <strong>ortonormal</strong> (saling ortogonal dan bernorm 1). Proses Gram-Schmidt memungkinkan kita mencapai ini.
+              </p>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">📌 Proyeksi Ortogonal</p>
+                <p class="text-sm text-gray-700 dark:text-gray-300">
+                  Proyeksi vektor $\mathbf{v}$ ke arah vektor $\mathbf{u}$ adalah:
+                </p>
+                <div class="formula-box mt-2">
+                  $$\text{proj}_{\mathbf{u}}\mathbf{v} = \frac{\mathbf{v} \cdot \mathbf{u}}{\mathbf{u} \cdot \mathbf{u}}\,\mathbf{u}$$
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Algoritma Gram-Schmidt
+              </h2>
+              <p class="text-gray-600 dark:text-gray-400 mb-3">Diberikan basis $\{\mathbf{v}_1, \mathbf{v}_2, \ldots, \mathbf{v}_k\}$, bentuk basis ortonormal $\{\mathbf{e}_1, \mathbf{e}_2, \ldots, \mathbf{e}_k\}$:</p>
+              <div class="space-y-2">
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $\mathbf{u}_1 = \mathbf{v}_1$, kemudian normalisasi: $\mathbf{e}_1 = \dfrac{\mathbf{u}_1}{\|\mathbf{u}_1\|}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $\mathbf{u}_2 = \mathbf{v}_2 - \text{proj}_{\mathbf{u}_1}\mathbf{v}_2$, kemudian normalisasi: $\mathbf{e}_2 = \dfrac{\mathbf{u}_2}{\|\mathbf{u}_2\|}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">k</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $\mathbf{u}_k = \mathbf{v}_k - \sum_{i=1}^{k-1}\text{proj}_{\mathbf{u}_i}\mathbf{v}_k$, kemudian normalisasi: $\mathbf{e}_k = \dfrac{\mathbf{u}_k}{\|\mathbf{u}_k\|}$
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Contoh Gram-Schmidt 2D
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-3">✏️ Ortonormalisasi Dua Vektor</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  Diberikan $\mathbf{v}_1 = \begin{pmatrix}1\\1\end{pmatrix}$ dan $\mathbf{v}_2 = \begin{pmatrix}1\\0\end{pmatrix}$. Buat basis ortonormal.
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $\mathbf{u}_1 = \mathbf{v}_1 = \begin{pmatrix}1\\1\end{pmatrix}$, maka $\mathbf{e}_1 = \dfrac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $$\text{proj}_{\mathbf{u}_1}\mathbf{v}_2 = \frac{\begin{pmatrix}1\\0\end{pmatrix}\cdot\begin{pmatrix}1\\1\end{pmatrix}}{\begin{pmatrix}1\\1\end{pmatrix}\cdot\begin{pmatrix}1\\1\end{pmatrix}}\begin{pmatrix}1\\1\end{pmatrix} = \frac{1}{2}\begin{pmatrix}1\\1\end{pmatrix}$$
+                    $$\mathbf{u}_2 = \begin{pmatrix}1\\0\end{pmatrix} - \frac{1}{2}\begin{pmatrix}1\\1\end{pmatrix} = \begin{pmatrix}1/2\\-1/2\end{pmatrix}$$
+                    Normalisasi: $\mathbf{e}_2 = \dfrac{1}{\sqrt{2}}\begin{pmatrix}1\\-1\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ Basis ortonormal: $\left\{\dfrac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix},\;\dfrac{1}{\sqrt{2}}\begin{pmatrix}1\\-1\end{pmatrix}\right\}$<br>
+                  Verifikasi: $\mathbf{e}_1 \cdot \mathbf{e}_2 = \frac{1}{2}(1)(1) + \frac{1}{2}(1)(-1) = 0$ ✓
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <button onclick="showMateri('diagonalisasi')" class="btn-outline flex items-center gap-2">← Diagonalisasi</button>
+            <button onclick="showMateri('diag-ortogonal')" class="btn-glow flex items-center gap-2">Diagonalisasi Ortogonal →</button>
+          </div>
+        </div>
+
+        <!-- ---- Materi: Diagonalisasi Ortogonal ---- -->
+        <div id="materi-diag-ortogonal" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-2">Topik II · Sub-topik 3</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Diagonalisasi Ortogonal</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Diagonalisasi menggunakan matriks ortogonal — kasus khusus yang berlaku untuk matriks simetrik.
+            </p>
+          </div>
+          <div class="space-y-6">
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Matriks Ortogonal
+              </h2>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">📌 Definisi Matriks Ortogonal</p>
+                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                  Matriks $Q$ disebut <strong>ortogonal</strong> jika kolom-kolomnya membentuk himpunan ortonormal, yang berarti:
+                </p>
+                <div class="formula-box mt-2">$$Q^TQ = QQ^T = I \quad \Leftrightarrow \quad Q^{-1} = Q^T$$</div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Diagonalisasi Ortogonal
+              </h2>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">📌 Definisi</p>
+                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                  Matriks $A$ dapat <strong>didiagonalisasi secara ortogonal</strong> jika ada matriks ortogonal $Q$ dan matriks diagonal $D$ sedemikian:
+                </p>
+                <div class="formula-box mt-2">$$A = QDQ^T = QDQ^{-1}$$</div>
+              </div>
+              <div class="callout-info mt-3">
+                <p class="text-sm text-gray-700 dark:text-gray-300">
+                  <strong>🔑 Kunci:</strong> Karena $Q$ ortogonal, $Q^{-1} = Q^T$, sehingga perhitungan jauh lebih mudah — tidak perlu menginvers matriks!
+                </p>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Langkah Diagonalisasi Ortogonal
+              </h2>
+              <div class="space-y-2">
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">Pastikan $A$ adalah matriks simetrik ($A = A^T$)</div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">Cari nilai eigen dari $A$ dengan $\det(A - \lambda I) = 0$</div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">Cari basis eigenspace untuk setiap nilai eigen</div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">4</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">Ortonormalisasi setiap eigenspace dengan proses Gram-Schmidt</div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">5</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">Bentuk matriks $Q$ dari vektor eigen ortonormal, dan $D$ diagonal dari nilai eigen</div>
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-purple-500"></span>
+                Contoh Diagonalisasi Ortogonal
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-3">✏️ Contoh dengan Matriks Simetrik</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  Diagonalisasi secara ortogonal: $A = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Nilai eigen: $p(\lambda) = (3-\lambda)^2 - 1 = \lambda^2 - 6\lambda + 8 = 0$<br>
+                    $\Rightarrow \lambda_1 = 4,\; \lambda_2 = 2$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Untuk $\lambda_1 = 4$: $(A-4I)\mathbf{x}=\mathbf{0} \Rightarrow \mathbf{v}_1 = \begin{pmatrix}1\\1\end{pmatrix}$<br>
+                    Normalisasi: $\mathbf{q}_1 = \dfrac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Untuk $\lambda_2 = 2$: $(A-2I)\mathbf{x}=\mathbf{0} \Rightarrow \mathbf{v}_2 = \begin{pmatrix}-1\\1\end{pmatrix}$<br>
+                    Normalisasi: $\mathbf{q}_2 = \dfrac{1}{\sqrt{2}}\begin{pmatrix}-1\\1\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">4</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $$Q = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}, \quad D = \begin{pmatrix} 4 & 0 \\ 0 & 2 \end{pmatrix}$$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ $A = QDQ^T$ dengan $Q$ ortogonal ($Q^TQ = I$) ✓
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <button onclick="showMateri('gram-schmidt')" class="btn-outline flex items-center gap-2">← Gram-Schmidt</button>
+            <button onclick="showMateri('simetrik')" class="btn-glow flex items-center gap-2">Matriks Simetrik →</button>
+          </div>
+        </div>
+
+        <!-- ---- Materi: Matriks Simetrik ---- -->
+        <div id="materi-simetrik" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-green-600 uppercase tracking-wider mb-2">Topik III · Sub-topik 1</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Matriks Simetrik</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Kelas matriks istimewa dengan sifat-sifat eigen yang sangat baik dan jaminan diagonalisasi ortogonal.
+            </p>
+          </div>
+          <div class="space-y-6">
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-green-500"></span>
+                Definisi
+              </h2>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">📌 Matriks Simetrik</p>
+                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                  Matriks $A$ berukuran $n \times n$ disebut <strong>simetrik</strong> jika:
+                </p>
+                <div class="formula-box mt-2">$$A = A^T$$</div>
+                <p class="text-gray-700 dark:text-gray-300 text-sm mt-2">
+                  Equivalen: $a_{ij} = a_{ji}$ untuk semua $i, j$. Artinya, matriks simetrik terhadap diagonal utama.
+                </p>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-green-500"></span>
+                Sifat-Sifat Matriks Simetrik
+              </h2>
+              <div class="space-y-2">
+                <div class="callout-success">
+                  <p class="font-bold text-green-700 dark:text-green-400 text-sm mb-1">✅ Teorema 1: Nilai Eigen Real</p>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">Semua nilai eigen dari matriks simetrik (real) adalah <strong>bilangan real</strong>.</p>
+                </div>
+                <div class="callout-success">
+                  <p class="font-bold text-green-700 dark:text-green-400 text-sm mb-1">✅ Teorema 2: Vektor Eigen Ortogonal</p>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">Vektor eigen yang bersesuaian dengan nilai eigen yang berbeda dari matriks simetrik <strong>saling ortogonal</strong>.</p>
+                </div>
+                <div class="callout-success">
+                  <p class="font-bold text-green-700 dark:text-green-400 text-sm mb-1">✅ Teorema 3: Selalu Dapat Didiagonalisasi</p>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">Setiap matriks simetrik real <strong>selalu dapat didiagonalisasi secara ortogonal</strong>.</p>
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-green-500"></span>
+                Pembuktian: Vektor Eigen Ortogonal
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-green-600 uppercase tracking-wider mb-3">🧮 Bukti Singkat</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                  Misalkan $A\mathbf{x} = \lambda_1\mathbf{x}$ dan $A\mathbf{y} = \lambda_2\mathbf{y}$ dengan $\lambda_1 \neq \lambda_2$. Kita akan tunjukkan $\mathbf{x} \cdot \mathbf{y} = 0$.
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $\lambda_1(\mathbf{x}\cdot\mathbf{y}) = (A\mathbf{x})\cdot\mathbf{y} = (A\mathbf{x})^T\mathbf{y} = \mathbf{x}^TA^T\mathbf{y}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Karena $A = A^T$: $= \mathbf{x}^T(A\mathbf{y}) = \mathbf{x}^T(\lambda_2\mathbf{y}) = \lambda_2(\mathbf{x}\cdot\mathbf{y})$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    Sehingga: $\lambda_1(\mathbf{x}\cdot\mathbf{y}) = \lambda_2(\mathbf{x}\cdot\mathbf{y})$<br>
+                    $\Rightarrow (\lambda_1 - \lambda_2)(\mathbf{x}\cdot\mathbf{y}) = 0$<br>
+                    Karena $\lambda_1 \neq \lambda_2$, maka $\mathbf{x}\cdot\mathbf{y} = 0$ ■
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <button onclick="showMateri('diag-ortogonal')" class="btn-outline flex items-center gap-2">← Diagonalisasi Ortogonal</button>
+            <button onclick="showMateri('teorema-spektral')" class="btn-glow flex items-center gap-2">Teorema Spektral →</button>
+          </div>
+        </div>
+
+        <!-- ---- Materi: Teorema Spektral ---- -->
+        <div id="materi-teorema-spektral" class="section-content">
+          <div class="mb-8">
+            <div class="text-xs font-bold text-green-600 uppercase tracking-wider mb-2">Topik III · Sub-topik 2</div>
+            <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Teorema Spektral</h1>
+            <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
+              Puncak dari teori diagonalisasi — teorema yang menjamin dekomposisi sempurna untuk matriks simetrik.
+            </p>
+          </div>
+          <div class="space-y-6">
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-green-500"></span>
+                Pernyataan Teorema
+              </h2>
+              <div class="definition-box">
+                <p class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">⭐ Teorema Spektral (Real Symmetric Matrices)</p>
+                <p class="text-gray-700 dark:text-gray-300 text-sm mb-3">
+                  Jika $A$ adalah matriks simetrik $n \times n$, maka:
+                </p>
+                <ol class="space-y-1 text-sm text-gray-700 dark:text-gray-300 ml-4 list-decimal">
+                  <li>$A$ memiliki tepat $n$ nilai eigen real (dihitung dengan multiplisitasnya)</li>
+                  <li>Setiap eigenspace memiliki dimensi sama dengan multiplisitas aljabarnya</li>
+                  <li>Eigenspace-eigenspace berbeda saling ortogonal</li>
+                  <li>$A$ dapat didiagonalisasi secara ortogonal</li>
+                </ol>
+                <div class="formula-box mt-3">
+                  $$A = QDQ^T = \sum_{i=1}^n \lambda_i \mathbf{q}_i\mathbf{q}_i^T$$
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-green-500"></span>
+                Dekomposisi Spektral
+              </h2>
+              <p class="text-gray-600 dark:text-gray-400 mb-3">
+                Teorema spektral juga memberikan representasi $A$ sebagai jumlah matriks rank-1:
+              </p>
+              <div class="formula-box">$$A = \lambda_1\mathbf{q}_1\mathbf{q}_1^T + \lambda_2\mathbf{q}_2\mathbf{q}_2^T + \cdots + \lambda_n\mathbf{q}_n\mathbf{q}_n^T$$</div>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                di mana $\mathbf{q}_i\mathbf{q}_i^T$ adalah proyektor ortogonal ke arah vektor eigen $\mathbf{q}_i$.
+              </p>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-green-500"></span>
+                Contoh Dekomposisi Spektral
+              </h2>
+              <div class="example-box">
+                <div class="text-xs font-bold text-green-600 uppercase tracking-wider mb-3">✏️ Contoh: Dekomposisi Spektral 2×2</div>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  Untuk $A = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$ dengan $\lambda_1=4,\,\mathbf{q}_1=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix}$ dan $\lambda_2=2,\,\mathbf{q}_2=\frac{1}{\sqrt{2}}\begin{pmatrix}-1\\1\end{pmatrix}$:
+                </p>
+                <div class="step-box">
+                  <div class="step-num">1</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $\lambda_1\mathbf{q}_1\mathbf{q}_1^T = 4 \cdot \frac{1}{2}\begin{pmatrix}1\\1\end{pmatrix}\begin{pmatrix}1&1\end{pmatrix} = \begin{pmatrix}2&2\\2&2\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-box">
+                  <div class="step-num">2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                    $\lambda_2\mathbf{q}_2\mathbf{q}_2^T = 2 \cdot \frac{1}{2}\begin{pmatrix}-1\\1\end{pmatrix}\begin{pmatrix}-1&1\end{pmatrix} = \begin{pmatrix}1&-1\\-1&1\end{pmatrix}$
+                  </div>
+                </div>
+                <div class="step-result">
+                  ✅ $A = \begin{pmatrix}2&2\\2&2\end{pmatrix} + \begin{pmatrix}1&-1\\-1&1\end{pmatrix} = \begin{pmatrix}3&1\\1&3\end{pmatrix}$ ✓
+                </div>
+              </div>
+            </div>
+            <div class="content-section">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <span class="w-1 h-6 rounded-full bg-green-500"></span>
+                Aplikasi Teorema Spektral
+              </h2>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div class="p-4 rounded-xl bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-900">
+                  <div class="font-bold text-green-700 dark:text-green-400 text-sm mb-1">🤖 Machine Learning</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">PCA menggunakan teorema spektral untuk dekomposisi matriks kovarian</div>
+                </div>
+                <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900">
+                  <div class="font-bold text-blue-700 dark:text-blue-400 text-sm mb-1">🌊 Fisika Kuantum</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">Operator Hermitian (analog kompleks dari simetrik) adalah observable kuantum</div>
+                </div>
+                <div class="p-4 rounded-xl bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900">
+                  <div class="font-bold text-purple-700 dark:text-purple-400 text-sm mb-1">📊 Statistik</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">Matriks kovarian adalah simetrik positif semi-definit — SVD dan PCA</div>
+                </div>
+                <div class="p-4 rounded-xl bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900">
+                  <div class="font-bold text-orange-700 dark:text-orange-400 text-sm mb-1">🏗️ Rekayasa</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400">Analisis modal dalam teknik sipil dan mekanik menggunakan eigenvalue</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-10 pt-6 border-t border-gray-200 dark:border-indigo-900/40">
+            <button onclick="showMateri('simetrik')" class="btn-outline flex items-center gap-2">← Matriks Simetrik</button>
+            <button onclick="showSection('kalkulator')" class="btn-glow flex items-center gap-2">🧮 Coba Kalkulator →</button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- ===== KALKULATOR SECTION ===== -->
+  <section id="kalkulator">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="text-center mb-8">
+        <div class="badge bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-3">🧮 Alat Interaktif</div>
+        <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-2">Kalkulator Eigen</h1>
+        <p class="text-gray-500 dark:text-gray-400">Hitung nilai eigen, vektor eigen, dan diagonalisasi dengan langkah-langkah detail.</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-2 flex-wrap mb-6 p-1 bg-gray-100 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-indigo-900/40">
+        <button onclick="showKalkulator('eigenvalues')" id="tab-eigenvalues"
+          class="kalkulatorTab flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-gray-500 dark:text-gray-400">
+          🔑 Nilai & Vektor Eigen
+        </button>
+        <button onclick="showKalkulator('diagonal')" id="tab-diagonal"
+          class="kalkulatorTab flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-gray-500 dark:text-gray-400">
+          ⬛ Diagonalisasi
+        </button>
+        <button onclick="showKalkulator('simetrik-check')" id="tab-simetrik-check"
+          class="kalkulatorTab flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-gray-500 dark:text-gray-400">
+          🔲 Cek Simetrik
+        </button>
+      </div>
+
+      <!-- Kalkulator: Eigenvalues -->
+      <div id="kalk-eigenvalues" class="kalk-panel">
+        <div class="glass rounded-2xl p-6 border border-gray-200 dark:border-indigo-900/40 mb-6">
+          <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 dark:text-indigo-400">A</span>
+            Input Matriks
+          </h2>
+
+          <!-- Size selector -->
+          <div class="flex items-center gap-4 mb-5">
+            <span class="text-sm text-gray-600 dark:text-gray-400 font-medium">Ukuran matriks:</span>
+            <div class="flex gap-2">
+              <button onclick="setMatrixSize('eigen', 2)" id="size-eigen-2"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-indigo-300 dark:border-indigo-700 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">2×2</button>
+              <button onclick="setMatrixSize('eigen', 3)" id="size-eigen-3"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">3×3</button>
+              <button onclick="setMatrixSize('eigen', 4)" id="size-eigen-4"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">4×4</button>
+            </div>
+          </div>
+
+          <!-- Matrix grid -->
+          <div id="matrix-eigen" class="matrix-input flex items-center justify-center gap-3 mb-5"></div>
+
+          <!-- Examples -->
+          <div class="flex gap-2 flex-wrap mb-5">
+            <span class="text-xs text-gray-500 dark:text-gray-400">Contoh cepat:</span>
+            <button onclick="loadExample('eigen', [[4,2],[1,3]])" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-200 dark:hover:bg-indigo-900 transition-colors">
+              [[4,2],[1,3]]
+            </button>
+            <button onclick="loadExample('eigen', [[3,1,0],[1,3,0],[0,0,2]])" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-200 dark:hover:bg-indigo-900 transition-colors">
+              [[3,1,0],[1,3,0],[0,0,2]]
+            </button>
+            <button onclick="loadExample('eigen', [[2,0,0],[0,3,1],[0,1,3]])" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-200 dark:hover:bg-indigo-900 transition-colors">
+              [[2,0,0],[0,3,1],[0,1,3]]
+            </button>
+          </div>
+
+          <button onclick="calculateEigen()" class="btn-glow w-full flex items-center justify-center gap-2">
+            ⚡ Hitung Nilai & Vektor Eigen
+          </button>
+        </div>
+
+        <!-- Results -->
+        <div id="eigen-result" class="hidden">
+          <div class="glass rounded-2xl p-6 border border-gray-200 dark:border-indigo-900/40">
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              <span class="text-green-500">✅</span> Hasil Perhitungan
+            </h3>
+            <div id="eigen-result-content" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kalkulator: Diagonal -->
+      <div id="kalk-diagonal" class="kalk-panel hidden">
+        <div class="glass rounded-2xl p-6 border border-gray-200 dark:border-indigo-900/40 mb-6">
+          <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950 flex items-center justify-center text-purple-600 dark:text-purple-400">D</span>
+            Input Matriks untuk Diagonalisasi
+          </h2>
+          <div class="flex items-center gap-4 mb-5">
+            <span class="text-sm text-gray-600 dark:text-gray-400 font-medium">Ukuran matriks:</span>
+            <div class="flex gap-2">
+              <button onclick="setMatrixSize('diag', 2)" id="size-diag-2"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-indigo-300 dark:border-indigo-700 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">2×2</button>
+              <button onclick="setMatrixSize('diag', 3)" id="size-diag-3"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">3×3</button>
+            </div>
+          </div>
+          <div id="matrix-diag" class="matrix-input flex items-center justify-center gap-3 mb-5"></div>
+          <div class="flex gap-2 flex-wrap mb-5">
+            <span class="text-xs text-gray-500 dark:text-gray-400">Contoh cepat:</span>
+            <button onclick="loadExample('diag', [[3,1],[1,3]])" class="text-xs px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-900 hover:bg-purple-200 dark:hover:bg-purple-900 transition-colors">
+              Simetrik [[3,1],[1,3]]
+            </button>
+            <button onclick="loadExample('diag', [[4,2],[1,3]])" class="text-xs px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-900 hover:bg-purple-200 dark:hover:bg-purple-900 transition-colors">
+              Non-simetrik [[4,2],[1,3]]
+            </button>
+          </div>
+          <button onclick="calculateDiagonalization()" class="btn-glow w-full flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+            ⚡ Hitung Diagonalisasi
+          </button>
+        </div>
+        <div id="diag-result" class="hidden">
+          <div class="glass rounded-2xl p-6 border border-gray-200 dark:border-indigo-900/40">
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              <span class="text-green-500">✅</span> Hasil Diagonalisasi
+            </h3>
+            <div id="diag-result-content" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kalkulator: Cek Simetrik -->
+      <div id="kalk-simetrik-check" class="kalk-panel hidden">
+        <div class="glass rounded-2xl p-6 border border-gray-200 dark:border-indigo-900/40 mb-6">
+          <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-950 flex items-center justify-center text-green-600 dark:text-green-400">S</span>
+            Cek Simetrik & Sifat Matriks
+          </h2>
+          <div class="flex items-center gap-4 mb-5">
+            <span class="text-sm text-gray-600 dark:text-gray-400 font-medium">Ukuran matriks:</span>
+            <div class="flex gap-2">
+              <button onclick="setMatrixSize('sym', 2)" id="size-sym-2"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-indigo-300 dark:border-indigo-700 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">2×2</button>
+              <button onclick="setMatrixSize('sym', 3)" id="size-sym-3"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">3×3</button>
+              <button onclick="setMatrixSize('sym', 4)" id="size-sym-4"
+                class="sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">4×4</button>
+            </div>
+          </div>
+          <div id="matrix-sym" class="matrix-input flex items-center justify-center gap-3 mb-5"></div>
+          <div class="flex gap-2 flex-wrap mb-5">
+            <span class="text-xs text-gray-500 dark:text-gray-400">Contoh cepat:</span>
+            <button onclick="loadExample('sym', [[1,2,3],[2,4,5],[3,5,6]])" class="text-xs px-2.5 py-1 rounded-lg bg-green-100 dark:bg-green-950 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-900">
+              Simetrik 3×3
+            </button>
+            <button onclick="loadExample('sym', [[1,2],[3,4]])" class="text-xs px-2.5 py-1 rounded-lg bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900">
+              Non-simetrik 2×2
+            </button>
+          </div>
+          <button onclick="calculateSymmetric()" class="btn-glow w-full flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+            ⚡ Analisis Matriks
+          </button>
+        </div>
+        <div id="sym-result" class="hidden">
+          <div class="glass rounded-2xl p-6 border border-gray-200 dark:border-indigo-900/40">
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              <span class="text-green-500">✅</span> Hasil Analisis
+            </h3>
+            <div id="sym-result-content" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VISUALISASI SECTION ===== -->
+  <section id="visualisasi">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="text-center mb-8">
+        <div class="badge bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-3">📊 Visualisasi Interaktif</div>
+        <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-2">Visualisasi Transformasi</h1>
+        <p class="text-gray-500 dark:text-gray-400">Lihat secara visual bagaimana transformasi linear mempengaruhi vektor dan eigenspace.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Controls -->
+        <div class="lg:col-span-1 space-y-5">
+          <div class="glass rounded-2xl p-5 border border-gray-200 dark:border-indigo-900/40">
+            <h3 class="font-bold mb-4">Matriks Transformasi</h3>
+            <div class="matrix-input flex justify-center gap-2 mb-4">
+              <div class="flex flex-col gap-2">
+                <div class="flex gap-2">
+                  <input id="vis-a11" type="number" value="2" class="w-14 h-11 text-center text-sm" />
+                  <input id="vis-a12" type="number" value="1" class="w-14 h-11 text-center text-sm" />
+                </div>
+                <div class="flex gap-2">
+                  <input id="vis-a21" type="number" value="1" class="w-14 h-11 text-center text-sm" />
+                  <input id="vis-a22" type="number" value="2" class="w-14 h-11 text-center text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-sm mb-4">
+              <div class="font-medium text-gray-700 dark:text-gray-300">Preset Cepat:</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setVisMatrix(2,0,0,3)" class="text-xs px-2 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">Skalir [2,0,0,3]</button>
+                <button onclick="setVisMatrix(0,-1,1,0)" class="text-xs px-2 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-900">Rotasi 90°</button>
+                <button onclick="setVisMatrix(3,1,1,3)" class="text-xs px-2 py-1 rounded-lg bg-green-100 dark:bg-green-950 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-900">Simetrik [3,1,1,3]</button>
+                <button onclick="setVisMatrix(1,2,0,1)" class="text-xs px-2 py-1 rounded-lg bg-yellow-100 dark:bg-yellow-950 text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-900">Shear [1,2,0,1]</button>
+              </div>
+            </div>
+
+            <button onclick="updateVisualization()" class="btn-glow w-full text-sm">
+              🔄 Update Visualisasi
+            </button>
+          </div>
+
+          <!-- Eigen Info -->
+          <div class="glass rounded-2xl p-5 border border-gray-200 dark:border-indigo-900/40">
+            <h3 class="font-bold mb-3">Info Eigen</h3>
+            <div id="vis-eigen-info" class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+              <div class="animate-pulse">Klik "Update" untuk menghitung...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas -->
+        <div class="lg:col-span-2">
+          <div class="canvas-container shadow-lg">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 dark:border-indigo-900/40">
+              <div class="text-sm font-bold text-gray-700 dark:text-gray-300">Ruang 2D — Transformasi Linear</div>
+              <div class="flex gap-3 text-xs">
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-400 inline-block"></span> Vektor asli</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-red-400 inline-block"></span> Vektor transformed</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-green-400 inline-block"></span> Eigenvector</span>
+              </div>
+            </div>
+            <canvas id="visCanvas" width="600" height="500" class="w-full"></canvas>
+          </div>
+          <div class="mt-3 text-xs text-gray-400 dark:text-gray-500 text-center">
+            Garis hijau = arah vektor eigen. Panah biru = vektor unit asli. Panah merah = hasil transformasi.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TENTANG SECTION ===== -->
+  <section id="tentang">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center mb-12">
+        <div class="badge bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-4">👥 Tim Proyek</div>
+        <h1 class="font-serif text-4xl text-gray-900 dark:text-white mb-3">Tentang Proyek Ini</h1>
+        <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto leading-relaxed">
+          Website ini dibuat sebagai tugas proyek Mata Kuliah <strong>Aljabar Linear Dasar</strong> dengan topik:
+          <em>Nilai Eigen dan Vektor Eigen, Diagonalisasi Ortogonal, Matriks Simetrik</em>.
+        </p>
+      </div>
+
+      <!-- Project Info Card -->
+      <div class="glass rounded-2xl p-8 border border-gray-200 dark:border-indigo-900/40 mb-8">
+        <div class="grid sm:grid-cols-3 gap-6 text-center">
+          <div>
+            <div class="text-3xl mb-2">📚</div>
+            <div class="font-bold text-gray-800 dark:text-white">Mata Kuliah</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Aljabar Linear Dasar</div>
+          </div>
+          <div>
+            <div class="text-3xl mb-2">🎓</div>
+            <div class="font-bold text-gray-800 dark:text-white">Semester</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Semester 6</div>
+          </div>
+          <div>
+            <div class="text-3xl mb-2">💡</div>
+            <div class="font-bold text-gray-800 dark:text-white">Topik</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Eigen, Diagonalisasi, Simetrik</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic Summary Cards -->
+      <div class="grid md:grid-cols-3 gap-5 mb-10">
+        <div class="rounded-2xl p-5 border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/30">
+          <div class="text-2xl mb-3">🔑</div>
+          <h3 class="font-bold text-indigo-800 dark:text-indigo-300 mb-2">Nilai & Vektor Eigen</h3>
+          <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+            <li>• Definisi $A\mathbf{x} = \lambda\mathbf{x}$</li>
+            <li>• Persamaan karakteristik</li>
+            <li>• Ruang eigen (eigenspace)</li>
+            <li>• Multiplisitas aljabar & geometri</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl p-5 border border-purple-200 dark:border-purple-900 bg-purple-50 dark:bg-purple-950/30">
+          <div class="text-2xl mb-3">🔷</div>
+          <h3 class="font-bold text-purple-800 dark:text-purple-300 mb-2">Diagonalisasi Ortogonal</h3>
+          <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+            <li>• Konsep $A = PDP^{-1}$</li>
+            <li>• Matriks ortogonal $Q^TQ = I$</li>
+            <li>• Proses Gram-Schmidt</li>
+            <li>• Aplikasi $A = QDQ^T$</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl p-5 border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/30">
+          <div class="text-2xl mb-3">🔲</div>
+          <h3 class="font-bold text-green-800 dark:text-green-300 mb-2">Matriks Simetrik</h3>
+          <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+            <li>• Definisi $A = A^T$</li>
+            <li>• Nilai eigen real</li>
+            <li>• Ortogonalitas eigenvector</li>
+            <li>• Teorema Spektral</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="glass rounded-2xl p-6 border border-gray-200 dark:border-indigo-900/40">
+        <h2 class="font-bold text-lg mb-4 text-center">🛠️ Teknologi yang Digunakan</h2>
+        <div class="grid sm:grid-cols-4 gap-4">
+          <div class="text-center p-3 rounded-xl bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900">
+            <div class="text-2xl mb-1">🌐</div>
+            <div class="font-bold text-sm text-orange-800 dark:text-orange-400">HTML5</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Struktur</div>
+          </div>
+          <div class="text-center p-3 rounded-xl bg-sky-50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900">
+            <div class="text-2xl mb-1">💨</div>
+            <div class="font-bold text-sm text-sky-800 dark:text-sky-400">Tailwind CSS</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Styling</div>
+          </div>
+          <div class="text-center p-3 rounded-xl bg-yellow-50 dark:bg-yellow-950/20 border border-yellow-200 dark:border-yellow-900">
+            <div class="text-2xl mb-1">🔢</div>
+            <div class="font-bold text-sm text-yellow-800 dark:text-yellow-400">math.js</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Komputasi Eigen</div>
+          </div>
+          <div class="text-center p-3 rounded-xl bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-900">
+            <div class="text-2xl mb-1">📐</div>
+            <div class="font-bold text-sm text-green-800 dark:text-green-400">KaTeX</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Rendering Matematika</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="border-t border-gray-200 dark:border-indigo-900/40 py-8 mt-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded flex items-center justify-center text-white text-xs font-bold"
+             style="background: linear-gradient(135deg, #6366f1, #8b5cf6)">λ</div>
+        <span class="font-serif text-lg text-gray-800 dark:text-white">EigenLab</span>
+      </div>
+      <div class="text-sm text-gray-500 dark:text-gray-400 text-center">
+        Proyek Aljabar Linear Dasar — Nilai Eigen, Vektor Eigen & Diagonalisasi Ortogonal
+      </div>
+      <div class="text-sm text-gray-400 dark:text-gray-600">Semester 6 · 2025/2026</div>
+    </div>
+  </footer>
+
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // ==================== DARK MODE ====================
+    let isDark = false;
+
+    function toggleDarkMode() {
+      isDark = !isDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('darkModeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('darkModeLabel').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+      if (isDark) localStorage.setItem('eigenlab-dark', '1');
+      else localStorage.removeItem('eigenlab-dark');
+      // Redraw canvas if visualisasi is active
+      updateVisualization();
+    }
+
+    // Check saved preference
+    if (localStorage.getItem('eigenlab-dark') === '1') {
+      toggleDarkMode();
+    }
+
+    // ==================== NAVIGATION ====================
+    function showSection(name) {
+      ['home','materi','kalkulator','visualisasi','tentang'].forEach(s => {
+        document.getElementById(s).classList.remove('active');
+        document.getElementById('nav-' + s)?.classList.remove('active');
+      });
+      document.getElementById(name).classList.add('active');
+      document.getElementById('nav-' + name)?.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (name === 'visualisasi') {
+        setTimeout(updateVisualization, 100);
+      }
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+
+    function closeMobileMenu(e) {
+      if (e?.target === document.getElementById('mobileMenu') || !e) {
+        document.getElementById('mobileMenu').classList.remove('open');
+      }
+    }
+
+    // ==================== MATERI SIDEBAR ====================
+    function showMateri(id) {
+      document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+      const content = document.getElementById('materi-' + id);
+      const sb = document.getElementById('sb-' + id);
+      if (content) {
+        content.classList.add('active');
+        // Re-render KaTeX
+        setTimeout(() => {
+          if (window.renderMathInElement) {
+            renderMathInElement(content, {
+              delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false}
+              ],
+              throwOnError: false
+            });
+          }
+        }, 100);
+      }
+      if (sb) sb.classList.add('active');
+      document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Show default materi
+    showMateri('eigen-nilai');
+
+    // ==================== KALKULATOR TABS ====================
+    function showKalkulator(id) {
+      document.querySelectorAll('.kalk-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.kalkulatorTab').forEach(t => {
+        t.classList.remove('bg-white', 'dark:bg-gray-800', 'text-gray-900', 'dark:text-white', 'shadow-sm');
+        t.classList.add('text-gray-500', 'dark:text-gray-400');
+      });
+      document.getElementById('kalk-' + id)?.classList.remove('hidden');
+      const activeTab = document.getElementById('tab-' + id);
+      if (activeTab) {
+        activeTab.classList.add('bg-white', 'dark:bg-gray-800', 'text-gray-900', 'dark:text-white', 'shadow-sm');
+        activeTab.classList.remove('text-gray-500', 'dark:text-gray-400');
+      }
+    }
+
+    showKalkulator('eigenvalues');
+
+    // ==================== MATRIX BUILDER ====================
+    const matrixData = { eigen: 2, diag: 2, sym: 2 };
+    const matrixValues = { eigen: {}, diag: {}, sym: {} };
+
+    function buildMatrix(name, n) {
+      const container = document.getElementById('matrix-' + name);
+      container.innerHTML = '';
+      // Build table-like grid
+      const grid = document.createElement('div');
+      grid.style.display = 'grid';
+      grid.style.gridTemplateColumns = `repeat(${n}, 56px)`;
+      grid.style.gap = '6px';
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.id = `m-${name}-${i}-${j}`;
+          inp.value = matrixValues[name][`${i},${j}`] ?? (i === j ? 1 : 0);
+          inp.step = 'any';
+          inp.addEventListener('input', () => {
+            matrixValues[name][`${i},${j}`] = parseFloat(inp.value) || 0;
+          });
+          grid.appendChild(inp);
+        }
+      }
+      container.appendChild(grid);
+    }
+
+    function setMatrixSize(name, n) {
+      matrixData[name] = n;
+      // Update size buttons
+      [2,3,4].forEach(s => {
+        const btn = document.getElementById(`size-${name}-${s}`);
+        if (btn) {
+          if (s === n) {
+            btn.className = 'sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-indigo-300 dark:border-indigo-700 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400';
+          } else {
+            btn.className = 'sizeBtn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400';
+          }
+        }
+      });
+      buildMatrix(name, n);
+    }
+
+    function loadExample(name, data) {
+      const n = data.length;
+      setMatrixSize(name, n);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const inp = document.getElementById(`m-${name}-${i}-${j}`);
+          if (inp) {
+            inp.value = data[i][j];
+            matrixValues[name][`${i},${j}`] = data[i][j];
+          }
+        }
+      }
+    }
+
+    function getMatrix(name) {
+      const n = matrixData[name];
+      const A = [];
+      for (let i = 0; i < n; i++) {
+        A.push([]);
+        for (let j = 0; j < n; j++) {
+          const val = parseFloat(document.getElementById(`m-${name}-${i}-${j}`)?.value);
+          A[i].push(isNaN(val) ? 0 : val);
+        }
+      }
+      return A;
+    }
+
+    // Initialize matrices
+    buildMatrix('eigen', 2);
+    buildMatrix('diag', 2);
+    buildMatrix('sym', 2);
+
+    // Load default examples
+    loadExample('eigen', [[4,2],[1,3]]);
+    loadExample('diag', [[3,1],[1,3]]);
+    loadExample('sym', [[1,2],[2,4]]);
+
+    // ==================== FORMAT HELPERS ====================
+    function fmt(x, dec=4) {
+      if (typeof x !== 'number') return String(x);
+      const r = Math.round(x * 1e9) / 1e9;
+      if (Math.abs(r) < 1e-9) return '0';
+      // Check if close to nice fraction
+      const frac = Math.round(r * 1e4) / 1e4;
+      if (Number.isInteger(frac)) return String(frac);
+      return frac.toFixed(dec).replace(/\.?0+$/, '');
+    }
+
+    function fmtMatrix(M) {
+      const rows = M.map(row => row.map(v => fmt(v, 3).padStart(8)).join('  '));
+      return rows.join('\n');
+    }
+
+    function matrixToLatex(M) {
+      const rows = M.map(row => row.map(v => fmt(v, 3)).join(' & ')).join(' \\\\ ');
+      return `\\begin{pmatrix} ${rows} \\end{pmatrix}`;
+    }
+
+    function vecToLatex(v) {
+      return `\\begin{pmatrix} ${v.map(x => fmt(x, 3)).join(' \\\\ ')} \\end{pmatrix}`;
+    }
+
+    function renderLatex(tex) {
+      try {
+        return katex.renderToString(tex, { throwOnError: false, displayMode: false });
+      } catch(e) {
+        return `<code>${tex}</code>`;
+      }
+    }
+
+    function renderLatexBlock(tex) {
+      try {
+        return katex.renderToString(tex, { throwOnError: false, displayMode: true });
+      } catch(e) {
+        return `<code>${tex}</code>`;
+      }
+    }
+
+    // ==================== EIGEN CALCULATOR ====================
+    function calculateEigen() {
+      const A = getMatrix('eigen');
+      const n = A.length;
+
+      try {
+        const mathA = math.matrix(A);
+        const eigResult = math.eigs(mathA);
+
+        // New math.js API: eigenvectors is array of {value, vector}
+        const eigenPairs = eigResult.eigenvectors || [];
+        const eigenvalues = eigenPairs.map(ep => ep.value);
+        // Build eigenvectors as 2D array: eigenvectors[row][colIndex] = component
+        const n2 = A.length;
+        const eigenvectors = Array.from({length: n2}, (_, row) =>
+          eigenPairs.map(ep => {
+            const v = ep.vector.toArray ? ep.vector.toArray() : ep.vector;
+            return v[row];
+          })
+        );
+
+        let html = '';
+
+        // Step 1: Show A
+        html += `<div class="step-box"><div class="step-num">1</div><div class="flex-1">
+          <div class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Matriks Input:</div>
+          <div class="formula-box text-sm">${renderLatexBlock('A = ' + matrixToLatex(A))}</div>
+        </div></div>`;
+
+        // Step 2: Characteristic equation
+        html += `<div class="step-box"><div class="step-num">2</div><div class="flex-1">
+          <div class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Persamaan Karakteristik:</div>
+          <div class="formula-box text-sm">${renderLatexBlock('\\det(A - \\lambda I) = 0')}</div>
+        </div></div>`;
+
+        // Step 3: Eigenvalues
+        const eigenVals = eigenvalues.map(v => {
+          const re = (v && typeof v === 'object' && 're' in v) ? v.re : (typeof v === 'number' ? v : Number(v));
+          const im = (v && typeof v === 'object' && 'im' in v) ? v.im : 0;
+          return { re, im };
+        });
+
+        let evList = eigenVals.map((ev, i) => {
+          if (Math.abs(ev.im) < 1e-8) return `\\lambda_{${i+1}} = ${fmt(ev.re)}`;
+          return `\\lambda_{${i+1}} = ${fmt(ev.re)} ${ev.im >= 0 ? '+' : '-'} ${fmt(Math.abs(ev.im))}i`;
+        }).join(',\\quad ');
+
+        html += `<div class="step-box"><div class="step-num">3</div><div class="flex-1">
+          <div class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nilai Eigen (Eigenvalues):</div>
+          <div class="formula-box text-sm">${renderLatexBlock(evList)}</div>
+        </div></div>`;
+
+        // Step 4: Eigenvectors
+        html += `<div class="step-box"><div class="step-num">4</div><div class="flex-1">
+          <div class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Vektor Eigen (Eigenvectors):</div>
+          <div class="space-y-3">`;
+
+        eigenVals.forEach((ev, i) => {
+          // Extract eigenvector (column i of eigenvectors matrix)
+          const vec = eigenvectors.map(row => {
+            const val = row[i];
+            return typeof val === 'object' ? val.re : val;
+          });
+
+          // Normalize
+          const norm = Math.sqrt(vec.reduce((s, v) => s + v*v, 0));
+          const nvec = norm > 1e-10 ? vec.map(v => v/norm) : vec;
+
+          const lambdaStr = Math.abs(ev.im) < 1e-8 ? fmt(ev.re) : `${fmt(ev.re)}+${fmt(ev.im)}i`;
+          html += `<div class="formula-box text-sm">${renderLatexBlock(`\\text{Untuk } \\lambda_{${i+1}} = ${lambdaStr}: \\quad \\mathbf{v}_{${i+1}} = ${vecToLatex(nvec)}`)}</div>`;
+        });
+
+        html += `</div></div></div>`;
+
+        // Properties
+        const trA = A.reduce((s,row,i) => s + row[i], 0);
+        const detA = math.det(mathA);
+        const sumEig = eigenVals.reduce((s, ev) => s + ev.re, 0);
+        const prodEig = eigenVals.reduce((p, ev) => p * ev.re, 1);
+
+        html += `<div class="step-result">
+          ✅ <strong>Verifikasi:</strong><br>
+          tr(A) = ${fmt(trA)} = Σλᵢ = ${fmt(sumEig)} ${Math.abs(trA - sumEig) < 0.01 ? '✓' : '✗'}<br>
+          det(A) = ${fmt(detA)} = Πλᵢ = ${fmt(prodEig)} ${Math.abs(detA - prodEig) < 0.01 ? '✓' : '✗'}
+        </div>`;
+
+        document.getElementById('eigen-result-content').innerHTML = html;
+        document.getElementById('eigen-result').classList.remove('hidden');
+
+      } catch(e) {
+        document.getElementById('eigen-result-content').innerHTML = `<div class="callout-warn text-sm text-red-600 dark:text-red-400">❌ Error: ${e.message}</div>`;
+        document.getElementById('eigen-result').classList.remove('hidden');
+      }
+    }
+
+    // ==================== DIAGONALIZATION CALCULATOR ====================
+    function calculateDiagonalization() {
+      const A = getMatrix('diag');
+      try {
+        const mathA = math.matrix(A);
+        const eigResult = math.eigs(mathA);
+        const eigenPairs = eigResult.eigenvectors || [];
+        const n = A.length;
+        const eigenvalues = eigenPairs.map(ep => {
+          const v = ep.value;
+          return (v && typeof v === 'object' && 're' in v) ? v.re : (typeof v === 'number' ? v : Number(v));
+        });
+        // Reconstruct eigenvectors 2D array (row-indexed)
+        const eigenvectors = Array.from({length: n}, (_, row) =>
+          eigenPairs.map(ep => {
+            const vec = ep.vector.toArray ? ep.vector.toArray() : ep.vector;
+            return typeof vec[row] === 'object' ? vec[row].re : vec[row];
+          })
+        );
+        const values = eigenPairs.map(ep => ep.value);
+
+        let html = '';
+
+        // P matrix (columns are eigenvectors)
+        const P = eigenvectors;
+        const D_diag = eigenvalues;
+
+        // Check if diagonalizable (all eigenvalues real and distinct enough)
+        const allReal = values.every(v => {
+          const im = (v && typeof v === 'object' && 'im' in v) ? Math.abs(v.im) : 0;
+          return im < 1e-8;
+        });
+
+        // Build D matrix
+        const D = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? D_diag[i] : 0));
+
+        html += `<div class="step-box"><div class="step-num">1</div><div class="flex-1">
+          <div class="text-sm font-bold mb-2">Matriks $P$ (kolom = vektor eigen):</div>
+          <div class="formula-box text-sm">${renderLatexBlock('P = ' + matrixToLatex(P))}</div>
+        </div></div>`;
+
+        html += `<div class="step-box"><div class="step-num">2</div><div class="flex-1">
+          <div class="text-sm font-bold mb-2">Matriks Diagonal $D$:</div>
+          <div class="formula-box text-sm">${renderLatexBlock('D = ' + matrixToLatex(D))}</div>
+        </div></div>`;
+
+        // Check if symmetric for orthogonal diagonalization
+        const isSymm = A.every((row, i) => row.every((val, j) => Math.abs(val - A[j][i]) < 1e-8));
+
+        if (isSymm) {
+          // Orthonormalize (Gram-Schmidt)
+          const cols = eigenvalues.map((_, i) => eigenvectors.map(row => row[i]));
+          const ortho = gramSchmidt(cols);
+          const Q = Array.from({length: n}, (_, i) => ortho.map(col => col[i]));
+
+          html += `<div class="callout-success mt-3">
+            <p class="font-bold text-green-700 dark:text-green-400 text-sm mb-1">✅ Matriks ini SIMETRIK — dapat didiagonalisasi secara ORTOGONAL!</p>
+          </div>`;
+
+          html += `<div class="step-box"><div class="step-num">3</div><div class="flex-1">
+            <div class="text-sm font-bold mb-2">Matriks Ortogonal $Q$ (setelah Gram-Schmidt):</div>
+            <div class="formula-box text-sm">${renderLatexBlock('Q = ' + matrixToLatex(Q))}</div>
+            <div class="formula-box text-sm mt-2">${renderLatexBlock('A = QDQ^T')}</div>
+          </div></div>`;
+
+          // Verify Q^TQ = I
+          const QT = Q[0].map((_, ci) => Q.map(row => row[ci]));
+          const QTQ = matMul(QT, Q);
+          html += `<div class="step-result">
+            ✅ Verifikasi $Q^TQ = I$:<br>
+            ${renderLatexBlock('Q^TQ \\approx ' + matrixToLatex(QTQ))}
+          </div>`;
+        } else {
+          html += `<div class="step-box"><div class="step-num">3</div><div class="flex-1">
+            <div class="text-sm font-bold mb-2">Dekomposisi $A = PDP^{-1}$:</div>
+            <div class="formula-box text-sm">${renderLatexBlock('A = PDP^{-1}')}</div>
+            <div class="callout-warn mt-2">
+              <p class="text-sm text-gray-700 dark:text-gray-300">⚠️ Matriks ini <strong>tidak simetrik</strong>, sehingga tidak dapat didiagonalisasi secara ortogonal. Diagonalisasi biasa (dengan $P^{-1}$) masih mungkin jika ada $n$ eigenvector yang bebas linear.</p>
+            </div>
+          </div></div>`;
+        }
+
+        document.getElementById('diag-result-content').innerHTML = html;
+        document.getElementById('diag-result').classList.remove('hidden');
+      } catch(e) {
+        document.getElementById('diag-result-content').innerHTML = `<div class="callout-warn text-sm">❌ Error: ${e.message}</div>`;
+        document.getElementById('diag-result').classList.remove('hidden');
+      }
+    }
+
+    function gramSchmidt(vecs) {
+      const result = [];
+      for (let v of vecs) {
+        let u = [...v];
+        for (let r of result) {
+          const proj = dot(u, r) / dot(r, r);
+          u = u.map((x, i) => x - proj * r[i]);
+        }
+        const n = Math.sqrt(dot(u, u));
+        if (n > 1e-10) result.push(u.map(x => x / n));
+        else result.push(u);
+      }
+      return result;
+    }
+
+    function dot(a, b) { return a.reduce((s, x, i) => s + x * b[i], 0); }
+
+    function matMul(A, B) {
+      const n = A.length, m = B[0].length, k = B.length;
+      return Array.from({length: n}, (_, i) =>
+        Array.from({length: m}, (_, j) =>
+          Array.from({length: k}, (_, l) => A[i][l] * B[l][j]).reduce((s, x) => s + x, 0)
+        )
+      );
+    }
+
+    // ==================== SYMMETRIC CHECKER ====================
+    function calculateSymmetric() {
+      const A = getMatrix('sym');
+      const n = A.length;
+      const mathA = math.matrix(A);
+
+      const isSymm = A.every((row, i) => row.every((val, j) => Math.abs(val - A[j][i]) < 1e-8));
+      const trA = A.reduce((s,row,i) => s + row[i], 0);
+      const detA = math.det(mathA);
+
+      let html = '';
+
+      html += `<div class="step-box"><div class="step-num">1</div><div class="flex-1">
+        <div class="text-sm font-bold mb-2">Matriks Input $A$:</div>
+        <div class="formula-box text-sm">${renderLatexBlock('A = ' + matrixToLatex(A))}</div>
+      </div></div>`;
+
+      // Check symmetry
+      const AT = A[0].map((_, ci) => A.map(row => row[ci]));
+      html += `<div class="step-box"><div class="step-num">2</div><div class="flex-1">
+        <div class="text-sm font-bold mb-2">Transpose $A^T$:</div>
+        <div class="formula-box text-sm">${renderLatexBlock('A^T = ' + matrixToLatex(AT))}</div>
+      </div></div>`;
+
+      if (isSymm) {
+        html += `<div class="step-result">✅ $A = A^T$ — Matriks ini <strong>SIMETRIK</strong>!</div>`;
+      } else {
+        html += `<div class="callout-warn"><p class="text-sm">❌ $A \\neq A^T$ — Matriks ini <strong>TIDAK simetrik</strong>.</p></div>`;
+      }
+
+      // Properties
+      try {
+        const eigResult2 = math.eigs(mathA);
+        const eigenPairs2 = eigResult2.eigenvectors || [];
+        const eigenvalues = eigenPairs2.map(ep => {
+          const v = ep.value;
+          return (v && typeof v === 'object' && 're' in v) ? v.re : (typeof v === 'number' ? v : Number(v));
+        });
+        const allReal = eigenPairs2.every(ep => {
+          const v = ep.value;
+          const im = (v && typeof v === 'object' && 'im' in v) ? Math.abs(v.im) : 0;
+          return im < 1e-8;
+        });
+
+        // Positive definite check
+        const allPositive = eigenvalues.every(v => v > 1e-8);
+        const allNonNeg = eigenvalues.every(v => v >= -1e-8);
+
+        html += `<div class="mt-4">
+          <div class="text-sm font-bold mb-2">Sifat-Sifat Matriks:</div>
+          <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-indigo-900/40">
+            <table class="prop-table">
+              <thead><tr><th>Sifat</th><th>Nilai</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="text-gray-700 dark:text-gray-300">Simetrik ($A = A^T$)</td>
+                  <td>—</td>
+                  <td>${isSymm ? '<span class="text-green-600 font-bold">✅ Ya</span>' : '<span class="text-red-500 font-bold">❌ Tidak</span>'}</td>
+                </tr>
+                <tr>
+                  <td class="text-gray-700 dark:text-gray-300">Jejak (Trace)</td>
+                  <td class="font-mono text-gray-700 dark:text-gray-300">${fmt(trA)}</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="text-gray-700 dark:text-gray-300">Determinan</td>
+                  <td class="font-mono text-gray-700 dark:text-gray-300">${fmt(detA)}</td>
+                  <td>${Math.abs(detA) > 1e-8 ? '<span class="text-green-600">Invertibel ✅</span>' : '<span class="text-yellow-600">Singular ⚠️</span>'}</td>
+                </tr>
+                <tr>
+                  <td class="text-gray-700 dark:text-gray-300">Nilai Eigen</td>
+                  <td class="font-mono text-gray-700 dark:text-gray-300">${eigenvalues.map(v => fmt(v)).join(', ')}</td>
+                  <td>${allReal ? '<span class="text-green-600">Semua Real ✅</span>' : '<span class="text-red-500">Ada Kompleks ❌</span>'}</td>
+                </tr>
+                <tr>
+                  <td class="text-gray-700 dark:text-gray-300">Definiteness</td>
+                  <td>—</td>
+                  <td>${allPositive ? '<span class="text-green-600">Positif Definit ✅</span>' : allNonNeg ? '<span class="text-blue-500">Positif Semi-Definit</span>' : '<span class="text-yellow-600">Tidak Definit</span>'}</td>
+                </tr>
+                <tr>
+                  <td class="text-gray-700 dark:text-gray-300">Diagonalisasi Ortogonal</td>
+                  <td>—</td>
+                  <td>${isSymm ? '<span class="text-green-600">Dijamin ✅ (Thm. Spektral)</span>' : '<span class="text-gray-500">Tidak Dijamin</span>'}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      } catch(e) {
+        html += `<div class="callout-warn text-sm">Gagal menghitung nilai eigen: ${e.message}</div>`;
+      }
+
+      document.getElementById('sym-result-content').innerHTML = html;
+      document.getElementById('sym-result').classList.remove('hidden');
+    }
+
+    // ==================== VISUALIZATION ====================
+    let animFrame = null;
+
+    function setVisMatrix(a11, a12, a21, a22) {
+      document.getElementById('vis-a11').value = a11;
+      document.getElementById('vis-a12').value = a12;
+      document.getElementById('vis-a21').value = a21;
+      document.getElementById('vis-a22').value = a22;
+      updateVisualization();
+    }
+
+    function updateVisualization() {
+      const a11 = parseFloat(document.getElementById('vis-a11')?.value) || 1;
+      const a12 = parseFloat(document.getElementById('vis-a12')?.value) || 0;
+      const a21 = parseFloat(document.getElementById('vis-a21')?.value) || 0;
+      const a22 = parseFloat(document.getElementById('vis-a22')?.value) || 1;
+      const A = [[a11, a12], [a21, a22]];
+
+      const canvas = document.getElementById('visCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const cx = W/2, cy = H/2;
+      const scale = 60;
+
+      // Colors
+      const dark = document.documentElement.classList.contains('dark');
+      const bgColor = dark ? '#0f0c2e' : '#f8faff';
+      const gridColor = dark ? 'rgba(99,102,241,0.1)' : 'rgba(99,102,241,0.08)';
+      const axisColor = dark ? 'rgba(148,163,184,0.3)' : 'rgba(99,102,241,0.2)';
+      const textColor = dark ? '#94a3b8' : '#64748b';
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let x = -10; x <= 10; x++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + x*scale, 0);
+        ctx.lineTo(cx + x*scale, H);
+        ctx.stroke();
+      }
+      for (let y = -10; y <= 10; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, cy + y*scale);
+        ctx.lineTo(W, cy + y*scale);
+        ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = axisColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = textColor;
+      ctx.font = '12px JetBrains Mono, monospace';
+      for (let i = -4; i <= 4; i++) {
+        if (i === 0) continue;
+        ctx.fillText(i, cx + i*scale - 4, cy + 16);
+        ctx.fillText(i, cx + 4, cy - i*scale + 4);
+      }
+      ctx.fillText('x', W - 20, cy - 6);
+      ctx.fillText('y', cx + 6, 16);
+
+      // Transform unit circle and unit vectors
+      const drawArrow = (x1, y1, x2, y2, color, width=2) => {
+        const sx = cx + x1*scale, sy = cy - y1*scale;
+        const ex = cx + x2*scale, ey = cy - y2*scale;
+        ctx.strokeStyle = color; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+        const angle = Math.atan2(sy - ey, sx - ex);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex + 10*Math.cos(angle - 0.4), ey + 10*Math.sin(angle - 0.4));
+        ctx.lineTo(ex + 10*Math.cos(angle + 0.4), ey + 10*Math.sin(angle + 0.4));
+        ctx.closePath(); ctx.fill();
+      };
+
+      // Draw several sample vectors and their transforms
+      const sampleVectors = [[1,0],[0,1],[1,1],[-1,1],[0.7,0.7],[-0.7,0.7]];
+      sampleVectors.forEach(([vx, vy]) => {
+        const tx = a11*vx + a12*vy;
+        const ty = a21*vx + a22*vy;
+        // Original (blue, thin)
+        drawArrow(0, 0, vx, vy, 'rgba(59,130,246,0.5)', 1.5);
+        // Transformed (red)
+        drawArrow(0, 0, tx, ty, 'rgba(239,68,68,0.6)', 1.5);
+        // Line connecting tip
+        ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.lineWidth = 1;
+        ctx.setLineDash([4,4]);
+        ctx.beginPath();
+        ctx.moveTo(cx + vx*scale, cy - vy*scale);
+        ctx.lineTo(cx + tx*scale, cy - ty*scale);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Try to compute eigenvectors
+      try {
+        const mathA = math.matrix([[a11,a12],[a21,a22]]);
+        const eigRes = math.eigs(mathA);
+        const epairs = eigRes.eigenvectors || [];
+
+        const eigenInfo = epairs.map(ep => {
+          const v = ep.value;
+          const re = (v && typeof v === 'object' && 're' in v) ? v.re : (typeof v === 'number' ? v : Number(v));
+          const im = (v && typeof v === 'object' && 'im' in v) ? Math.abs(v.im) : 0;
+          const rawVec = ep.vector.toArray ? ep.vector.toArray() : ep.vector;
+          const vec = rawVec.map(x => (x && typeof x === 'object' && 're' in x) ? x.re : (typeof x === 'number' ? x : Number(x)));
+          return { re, im, vec };
+        }).filter(e => e.im < 1e-6);
+
+        eigenInfo.forEach(({ re, vec }) => {
+          const mag = Math.sqrt(vec[0]**2 + vec[1]**2);
+          if (mag < 1e-10) return;
+          const nx = vec[0]/mag * 4;
+          const ny = vec[1]/mag * 4;
+          // Draw eigenspace line
+          ctx.strokeStyle = 'rgba(34,197,94,0.6)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6,4]);
+          ctx.beginPath();
+          ctx.moveTo(cx - nx*scale, cy + ny*scale);
+          ctx.lineTo(cx + nx*scale, cy - ny*scale);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Draw eigenvector arrow
+          drawArrow(0, 0, vec[0]/mag*1.5, vec[1]/mag*1.5, 'rgba(34,197,94,0.9)', 2.5);
+
+          // Label
+          ctx.fillStyle = '#22c55e';
+          ctx.font = 'bold 12px JetBrains Mono, monospace';
+          ctx.fillText(`λ=${fmt(re,2)}`, cx + vec[0]/mag*1.5*scale + 5, cy - vec[1]/mag*1.5*scale - 5);
+        });
+
+        // Info panel
+        const infoHtml = eigenInfo.length > 0
+          ? eigenInfo.map((e, i) => `
+            <div class="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+              <div class="font-bold text-xs text-indigo-600 dark:text-indigo-400 mb-0.5">λ${i+1} = ${fmt(e.re)}</div>
+              <div class="text-xs text-gray-600 dark:text-gray-400 font-mono">v = [${e.vec.map(x => fmt(x,3)).join(', ')}]</div>
+            </div>`).join('')
+          : '<div class="text-xs text-gray-400">Tidak ada nilai eigen real</div>';
+
+        document.getElementById('vis-eigen-info').innerHTML = infoHtml;
+      } catch(e) {
+        document.getElementById('vis-eigen-info').innerHTML = `<div class="text-xs text-red-400">Error: ${e.message}</div>`;
+      }
+
+      // Legend
+      ctx.font = '11px Plus Jakarta Sans, sans-serif';
+      ctx.fillStyle = 'rgba(59,130,246,0.8)';
+      ctx.fillRect(10, H-50, 12, 3);
+      ctx.fillStyle = textColor;
+      ctx.fillText('Vektor Asli', 26, H-44);
+      ctx.fillStyle = 'rgba(239,68,68,0.8)';
+      ctx.fillRect(10, H-34, 12, 3);
+      ctx.fillStyle = textColor;
+      ctx.fillText('Vektor Transformed', 26, H-28);
+    }
+
+    // ==================== MATRIX RAIN ANIMATION ====================
+    function createMatrixRain() {
+      const container = document.getElementById('matrixRain');
+      if (!container) return;
+      const chars = '01λΛ∑∫√±∇∂Av∈ℝ';
+      const columns = Math.floor(window.innerWidth / 20);
+
+      for (let i = 0; i < Math.min(columns, 60); i++) {
+        const digit = document.createElement('div');
+        digit.classList.add('matrix-digit');
+        digit.textContent = chars[Math.floor(Math.random() * chars.length)];
+        digit.style.left = (i * 20) + 'px';
+        digit.style.top = (-Math.random() * 100) + '%';
+        digit.style.animationDuration = (4 + Math.random() * 8) + 's';
+        digit.style.animationDelay = (-Math.random() * 10) + 's';
+        digit.style.opacity = (0.2 + Math.random() * 0.4).toString();
+        digit.style.fontSize = (10 + Math.random() * 6) + 'px';
+        container.appendChild(digit);
+      }
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('load', () => {
+      createMatrixRain();
+      // Set default active nav
+      document.getElementById('nav-home')?.classList.add('active');
+      // Initialize kalkulator default examples
+      loadExample('eigen', [[4,2],[1,3]]);
+      loadExample('diag', [[3,1],[1,3]]);
+      loadExample('sym', [[1,2],[2,4]]);
+    });
+  </script>
+</body>
+</html>
