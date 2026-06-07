@@ -1,0 +1,468 @@
+/* =====================================================
+   EigenLab — components.css
+   UI Components: buttons, matrix, formula, callouts,
+   tables, tutorial overlay
+   ===================================================== */
+
+/* ===== BUTTONS ===== */
+.btn-glow {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(99,102,241,0.4);
+}
+.btn-glow:active { transform: translateY(0); }
+.btn-glow:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #6366f1;
+  border: 1.5px solid #6366f1;
+  border-radius: 10px;
+  padding: 0.65rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn-outline:hover { background: rgba(99,102,241,0.08); }
+.dark .btn-outline { color: #a5b4fc; border-color: #818cf8; }
+
+.btn-ghost {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ===== MATRIX INPUT ===== */
+.matrix-input input {
+  width: 56px;
+  height: 48px;
+  text-align: center;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: white;
+  color: #1e1b4b;
+}
+.matrix-input input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+.dark .matrix-input input {
+  background: #1e1b4b;
+  color: #e0e7ff;
+  border-color: rgba(99,102,241,0.4);
+}
+.dark .matrix-input input:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.25);
+}
+
+/* ===== FORMULA BOX ===== */
+.formula-box {
+  background: linear-gradient(135deg, #eef2ff, #ede9fe);
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-align: center;
+  margin: 1rem 0;
+  font-size: 1.1rem;
+  overflow-x: auto;
+}
+.dark .formula-box {
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.10));
+  border-color: rgba(99,102,241,0.3);
+}
+
+/* ===== DEFINITION BOX ===== */
+.definition-box {
+  border-left: 4px solid #6366f1;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border-radius: 0 12px 12px 0;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.dark .definition-box {
+  background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08));
+  border-color: #818cf8;
+}
+
+/* ===== EXAMPLE BOX ===== */
+.example-box {
+  border: 1px solid #e0e7ff;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+  background: white;
+  box-shadow: 0 2px 8px rgba(99,102,241,0.06);
+}
+.dark .example-box {
+  background: rgba(30,27,75,0.4);
+  border-color: rgba(99,102,241,0.2);
+}
+
+/* ===== STEP BOX ===== */
+.step-box {
+  display: flex;
+  gap: 1rem;
+  margin: 0.75rem 0;
+  align-items: flex-start;
+}
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ===== STEP RESULT ===== */
+.step-result {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid #22c55e;
+  border-radius: 0 8px 8px 0;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  color: #14532d;
+}
+.dark .step-result {
+  background: rgba(34,197,94,0.08);
+  border-color: rgba(34,197,94,0.2);
+  color: #86efac;
+}
+
+/* ===== RESULT AREA ===== */
+.result-area {
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+  padding: 1.25rem;
+  min-height: 80px;
+  background: linear-gradient(135deg, #fafbff, #f5f3ff);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+.dark .result-area {
+  background: rgba(30,27,75,0.5);
+  border-color: rgba(99,102,241,0.3);
+  color: #e0e7ff;
+}
+
+/* ===== CALLOUTS ===== */
+.callout-info {
+  background: #eef2ff;
+  border-left: 4px solid #6366f1;
+  border-radius: 0 8px 8px 0;
+  padding: 0.9rem 1.1rem;
+  margin: 0.75rem 0;
+}
+.callout-warn {
+  background: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  border-radius: 0 8px 8px 0;
+  padding: 0.9rem 1.1rem;
+  margin: 0.75rem 0;
+}
+.callout-success {
+  background: #f0fdf4;
+  border-left: 4px solid #22c55e;
+  border-radius: 0 8px 8px 0;
+  padding: 0.9rem 1.1rem;
+  margin: 0.75rem 0;
+}
+.dark .callout-info    { background: rgba(99,102,241,0.1); }
+.dark .callout-warn    { background: rgba(245,158,11,0.08); }
+.dark .callout-success { background: rgba(34,197,94,0.08); }
+
+/* ===== PROPERTY TABLE ===== */
+table.prop-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.prop-table th {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  padding: 0.6rem 1rem;
+  text-align: left;
+  font-weight: 600;
+}
+table.prop-table td {
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid #e0e7ff;
+  vertical-align: top;
+}
+.dark table.prop-table td { border-color: rgba(99,102,241,0.15); }
+table.prop-table tr:nth-child(even) td { background: rgba(99,102,241,0.04); }
+.dark table.prop-table tr:nth-child(even) td { background: rgba(99,102,241,0.08); }
+
+/* ===== DARK MODE TOGGLE ===== */
+.toggle-switch {
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  background: #c7d2fe;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.toggle-switch.on { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  top: 3px;
+  left: 3px;
+  transition: left 0.3s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.toggle-switch.on::after { left: 25px; }
+
+/* ========================================================
+   TUTORIAL OVERLAY SYSTEM
+   ======================================================== */
+
+/* Dark semi-transparent backdrop */
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+}
+.tutorial-overlay.active { pointer-events: all; }
+
+/* SVG cutout mask for spotlight */
+.tutorial-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 9001;
+  pointer-events: none;
+}
+
+/* Tooltip card */
+.tutorial-tooltip {
+  position: fixed;
+  z-index: 9100;
+  width: 320px;
+  max-width: calc(100vw - 2rem);
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2), 0 0 0 1px rgba(99,102,241,0.1);
+  overflow: hidden;
+  animation: slide-in-up 0.3s ease;
+  transition: top 0.35s ease, left 0.35s ease, right 0.35s ease;
+}
+.dark .tutorial-tooltip {
+  background: #1e1b4b;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,102,241,0.3);
+}
+
+/* Tooltip header gradient */
+.tutorial-tooltip-header {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  padding: 0.85rem 1.1rem 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tutorial-tooltip-title {
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.tutorial-close-btn {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.tutorial-close-btn:hover { background: rgba(255,255,255,0.35); }
+
+/* Tooltip body */
+.tutorial-tooltip-body {
+  padding: 1rem 1.1rem 0.75rem;
+}
+.tutorial-tooltip-text {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: #374151;
+  margin-bottom: 1rem;
+}
+.dark .tutorial-tooltip-text { color: #d1d5db; }
+
+/* Progress dots */
+.tutorial-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+.tutorial-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.tutorial-dot.active {
+  background: #6366f1;
+  width: 20px;
+  border-radius: 4px;
+}
+.dark .tutorial-dot { background: rgba(99,102,241,0.3); }
+.dark .tutorial-dot.active { background: #818cf8; }
+
+/* Tooltip footer buttons */
+.tutorial-tooltip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.1rem 0.9rem;
+  border-top: 1px solid #f3f4f6;
+}
+.dark .tutorial-tooltip-footer { border-color: rgba(99,102,241,0.15); }
+
+.tutorial-skip-btn {
+  font-size: 0.78rem;
+  color: #9ca3af;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.3rem 0;
+  transition: color 0.15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.tutorial-skip-btn:hover { color: #6b7280; }
+.dark .tutorial-skip-btn:hover { color: #d1d5db; }
+
+.tutorial-nav-btns {
+  display: flex;
+  gap: 0.5rem;
+}
+.tutorial-prev-btn {
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  border: 1.5px solid #e5e7eb;
+  background: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.tutorial-prev-btn:hover { border-color: #6366f1; color: #6366f1; }
+.dark .tutorial-prev-btn {
+  background: #1e1b4b;
+  border-color: rgba(99,102,241,0.3);
+  color: #9ca3af;
+}
+.tutorial-next-btn {
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 0 2px 8px rgba(99,102,241,0.3);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.tutorial-next-btn:hover {
+  box-shadow: 0 4px 14px rgba(99,102,241,0.4);
+  transform: translateY(-1px);
+}
+
+/* Floating help button */
+.tutorial-fab {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 8900;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: highlight-pulse 2.5s ease-out 3;
+}
+.tutorial-fab:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(99,102,241,0.5);
+}
+.tutorial-fab.hidden { display: none; }
+
+/* Highlighted target element */
+.tutorial-target-highlight {
+  position: relative;
+  z-index: 9050 !important;
+  border-radius: 8px;
+  animation: highlight-pulse 1.5s ease-out infinite;
+  outline: 2px dashed #a5b4fc;
+  outline-offset: 4px;
+}
+
+/* Tooltip arrow pointer */
+.tutorial-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: white;
+  transform: rotate(45deg);
+}
+.dark .tutorial-arrow { background: #1e1b4b; }
